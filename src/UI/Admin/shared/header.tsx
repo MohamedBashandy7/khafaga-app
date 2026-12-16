@@ -1,132 +1,157 @@
-import { useState } from "react"
+
+import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import {
     Menu,
-    Search,
     User,
-    LogOut
-    //  Settings, Wallet, Inbox
+    LogOut,
+    UserRoundPen
 } from "lucide-react"
 import { useAuth } from "../Hooks/useAuth"
 import { customConfirm } from "../../../services/sweetAlert"
-// Mail, Bell, Flag
+
 interface HeaderProps {
     toggleSidebar: () => void
 }
 
+type CurrentUser = {
+    id: string
+    name: string
+    email: string
+    role: string
+}
+
 export default function Header({ toggleSidebar }: HeaderProps) {
-    // const [showLanguage, setShowLanguage] = useState(false)
     const [showUserMenu, setShowUserMenu] = useState(false)
+    const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null)
+    const userMenuRef = useRef<HTMLDivElement>(null)
     const { logout } = useAuth()
     const navigate = useNavigate()
 
+    useEffect(() => {
+        let mounted = true
+
+        const loadCurrentUser = async () => {
+            try {
+                const user = await window.electron.auth.getCurrentUser()
+
+                if (mounted) {
+                    setCurrentUser(user)
+                }
+            } catch {
+                if (mounted) {
+                    setCurrentUser(null)
+                }
+            }
+        }
+
+        const handleProfileUpdated = () => {
+            loadCurrentUser()
+        }
+
+        loadCurrentUser()
+
+        window.addEventListener("profile-updated", handleProfileUpdated)
+
+        return () => {
+            mounted = false
+            window.removeEventListener("profile-updated", handleProfileUpdated)
+        }
+    }, [])
+
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (
+                userMenuRef.current &&
+                !userMenuRef.current.contains(event.target as Node)
+            ) {
+                setShowUserMenu(false)
+            }
+        }
+
+        document.addEventListener("mousedown", handleClickOutside)
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside)
+        }
+    }, [])
+
     const handleLogout = async () => {
         setShowUserMenu(false)
+
         const confirmed = await customConfirm(
             "تسجيل الخروج",
             "هل أنت متأكد أنك تريد تسجيل الخروج؟",
             "نعم، تسجيل الخروج",
             "إلغاء"
         )
+
         if (!confirmed) return
+
         await logout()
         navigate("/login", { replace: true })
     }
 
+    const handleEditProfile = () => {
+        setShowUserMenu(false)
+        navigate("/profile")
+    }
+
     return (
-        <nav className="flex flex-row flex-nowrap justify-between items-center px-4 h-full bg-black/20 shadow-lg w-full">
+        <nav
+            className="flex h-full w-full flex-row flex-nowrap items-center justify-between border-b border-[#DAD2C7] bg-white px-4 shadow-[0_2px_8px_rgba(0,0,0,0.04)]"
+            style={{ fontFamily: "Cairo, Tahoma, sans-serif" }}
+        >
             <div className="flex items-center gap-4">
-                {/* User Profile Dropdown */}
-                <div className="relative">
+                <div className="relative" ref={userMenuRef}>
                     <button
                         onClick={() => setShowUserMenu(!showUserMenu)}
-                        className="flex items-center gap-2 hover:opacity-80 transition-opacity">
-                        <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-                            <User
-                                size={20}
-                                className="text-white"
-                            />
+                        className="flex items-center gap-2 transition-opacity hover:opacity-80"
+                    >
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-[#CDEEE5] bg-[#CDEEE5]">
+                            <User size={20} className="text-[#0F766E]" />
                         </div>
                     </button>
+
                     {showUserMenu && (
-                        <div className="absolute left-0 top-full mt-2 bg-white/10 backdrop-blur-md rounded-lg shadow-xl border border-white/20 py-2 min-w-[200px]">
-                            <div className="px-4 py-3 border-b border-white/20">
-                                <h6 className="text-white font-semibold">محمد صلاح بشندي</h6>
-                                <p className="text-white/60 text-sm">mohamed@example.com</p>
+                        <div className="absolute left-0 top-full z-[1000] mt-2 min-w-[220px] rounded-lg border border-[#DAD2C7] bg-white py-2 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
+                            <div className="border-b border-[#DAD2C7] px-4 py-3">
+                                <h6 className="font-extrabold text-[#1C1917]">
+                                    {currentUser?.name || "جاري تحميل البيانات..."}
+                                </h6>
+                                <p className="text-sm font-semibold text-[#57534E]">
+                                    {currentUser?.email || ""}
+                                </p>
                             </div>
-                            {/* <button className="w-full px-4 py-2 text-right text-white hover:bg-white/10 transition-colors flex items-center gap-2">
-                                <Inbox size={16} /> البريد الوارد
+
+                            <button
+                                onClick={handleEditProfile}
+                                className="flex w-full items-center gap-2 px-4 py-3 text-right font-bold text-[#0F766E] transition-colors hover:bg-[#F6F3EC]"
+                            >
+                                <UserRoundPen size={17} />
+                                تعديل بيانات المدير
                             </button>
-                            <button className="w-full px-4 py-2 text-right text-white hover:bg-white/10 transition-colors flex items-center gap-2">
-                                <Wallet size={16} /> الحساب
-                            </button>
-                            <button className="w-full px-4 py-2 text-right text-white hover:bg-white/10 transition-colors flex items-center gap-2">
-                                <Settings size={16} /> الإعدادات
-                            </button> */}
-                            {/* <div className="border-t border-white/20 my-2"></div> */}
-                            <button className="w-full px-4 py-2 text-right text-red-400 hover:bg-white/10 transition-colors flex items-center gap-2"></button>
-                            <div className="border-t border-white/20 my-2"></div>
+
+                            <div className="mx-3 border-t border-[#DAD2C7]" />
+
                             <button
                                 onClick={handleLogout}
-                                className="w-full px-4 py-2 text-right text-red-400 hover:bg-white/10 transition-colors flex items-center gap-2">
-                                <LogOut size={16} /> تسجيل الخروج
+                                className="flex w-full items-center gap-2 px-4 py-3 text-right font-bold text-red-600 transition-colors hover:bg-[#FAF7F2]"
+                            >
+                                <LogOut size={16} />
+                                تسجيل الخروج
                             </button>
                         </div>
                     )}
                 </div>
-
-                {/* Language Dropdown */}
-                {/* <div className="relative">
-                    <button
-                        onClick={() => setShowLanguage(!showLanguage)}
-                        className="text-white hover:text-white/80 transition-colors">
-                        <Flag size={20} />
-                    </button>
-                    {showLanguage && (
-                        <div className="absolute left-0 top-full mt-2 bg-white/10 backdrop-blur-md rounded-lg shadow-xl border border-white/20 py-2 min-w-[150px]">
-                            <button className="w-full px-4 py-2 text-right text-white hover:bg-white/10 transition-colors flex items-center gap-2">
-                                <span className="text-lg">🇬🇧</span> الإنجليزية
-                            </button>
-                            <button className="w-full px-4 py-2 text-right text-white hover:bg-white/10 transition-colors flex items-center gap-2">
-                                <span className="text-lg">🇫🇷</span> الفرنسية
-                            </button>
-                            <button className="w-full px-4 py-2 text-right text-white hover:bg-white/10 transition-colors flex items-center gap-2">
-                                <span className="text-lg">🇨🇳</span> الصينية
-                            </button>
-                            <button className="w-full px-4 py-2 text-right text-white hover:bg-white/10 transition-colors flex items-center gap-2">
-                                <span className="text-lg">🇩🇪</span> الألمانية
-                            </button>
-                        </div>
-                    )}
-                </div> */}
-
-                {/* <button className="text-white hover:text-white/80 transition-colors relative">
-                    <Bell size={20} />
-                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-                </button>
-                <button className="text-white hover:text-white/80 transition-colors relative">
-                    <Mail size={20} />
-                    <span className="absolute -top-1 -right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-                </button> */}
             </div>
 
-            {/* Right Side */}
             <div className="flex items-center gap-4">
-                <form className="relative">
-                    <input
-                        type="text"
-                        className="bg-white/10 border border-white/20 rounded-lg px-4 py-2 pl-10 text-white placeholder-white/50 text-sm focus:outline-none focus:ring-2 focus:ring-white/30 w-64"
-                        placeholder="أدخل كلمات البحث"
-                    />
-                    <Search
-                        className="absolute left-3 top-1/2 -translate-y-1/2 text-white/50"
-                        size={16}
-                    />
-                </form>
                 <button
                     onClick={toggleSidebar}
-                    className="text-white hover:text-white/80 transition-colors">
-                    <Menu size={20} />
+                    className="flex items-center justify-center rounded-lg p-2 text-[#57534E] transition-colors hover:bg-[#F6F3EC] hover:text-[#0F766E]"
+                >
+                    <Menu size={22} />
                 </button>
             </div>
         </nav>

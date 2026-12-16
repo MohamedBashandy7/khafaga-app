@@ -1,5 +1,4 @@
 import { Outlet } from "react-router-dom"
-import { ThemeSwitcher } from "../shared/themeSwitcher"
 import Header from "../shared/header"
 import Footer from "../shared/footer"
 import { useSidebar } from "../Hooks/useSidebar"
@@ -7,50 +6,76 @@ import Sidebar from "../shared/sidebar"
 
 export default function MainLayout() {
     const { isSidebarOpen, toggleSidebar } = useSidebar()
+
     return (
         <>
-            <ThemeSwitcher />
             <style>{`
+                .main-content {
+                    scrollbar-width: thin;
+                    scrollbar-color: #C8BFB3 #F7F2EA;
+                    background: #FAF7F2;
+                }
+
                 .main-content::-webkit-scrollbar {
-                    width: 8px;
+                    width: 7px;
                 }
 
                 .main-content::-webkit-scrollbar-track {
-                    background: rgba(255, 255, 255, 0.05);
-                    border-radius: 4px;
+                    background: #F7F2EA;
+                    border-radius: 8px;
                 }
 
                 .main-content::-webkit-scrollbar-thumb {
-                    background: rgba(255, 255, 255, 0.2);
-                    border-radius: 4px;
+                    background: #C8BFB3;
+                    border-radius: 8px;
                 }
 
                 .main-content::-webkit-scrollbar-thumb:hover {
-                    background: rgba(255, 255, 255, 0.3);
+                    background: #A89E91;
                 }
             `}</style>
+
             <div
-                className="grid h-screen overflow-hidden"
+                className="grid h-screen overflow-hidden bg-[#FAF7F2]"
                 style={{
-                    gridTemplateRows: "repeat(9, 1fr)",
-                    gridTemplateColumns: "repeat(12, minmax(0, 1fr))"
-                }}>
+                    gridTemplateRows: "repeat(9, minmax(0, 1fr))",
+                    gridTemplateColumns: "repeat(12, minmax(0, 1fr))",
+                    fontFamily: "Cairo, Tahoma, sans-serif"
+                }}
+            >
                 <div
-                    className={`col-start-11 col-span-2 row-start-1 row-span-9 transition-all duration-300 ease-in-out ${isSidebarOpen ? "translate-x-0 opacity-100" : "translate-x-full opacity-0 pointer-events-none"}`}>
+                    className={`col-start-11 col-span-2 row-start-1 row-span-9 overflow-hidden border-l border-[#DAD2C7] bg-white transition-all duration-300 ease-in-out ${
+                        isSidebarOpen
+                            ? "translate-x-0 opacity-100"
+                            : "translate-x-full opacity-0 pointer-events-none"
+                    }`}
+                >
                     <Sidebar />
                 </div>
+
                 <header
-                    className={`col-start-1 row-start-1 z-[999] bg-black/20 shadow-lg transition-all duration-300 ease-in-out ${isSidebarOpen ? "col-span-10" : "col-span-12"}`}>
+                    className={`col-start-1 row-start-1 z-[999] border-b border-[#DAD2C7] bg-white shadow-[0_2px_8px_rgba(0,0,0,0.04)] transition-all duration-300 ease-in-out ${
+                        isSidebarOpen ? "col-span-10" : "col-span-12"
+                    }`}
+                >
                     <Header toggleSidebar={toggleSidebar} />
                 </header>
+
                 <div
-                    className={`col-start-1 row-start-9 transition-all duration-300 ease-in-out ${isSidebarOpen ? "col-span-10" : "col-span-12"}`}>
+                    className={`col-start-1 row-start-9 border-t border-[#DAD2C7] bg-white transition-all duration-300 ease-in-out ${
+                        isSidebarOpen ? "col-span-10" : "col-span-12"
+                    }`}
+                >
                     <Footer />
                 </div>
-                <div
-                    className={`main-content relative col-start-1 row-start-2 row-span-7 overflow-y-auto p-6 transition-all duration-300 ease-in-out ${isSidebarOpen ? "col-span-10" : "col-span-12"}`}>
+
+                <main
+                    className={`main-content relative col-start-1 row-start-2 row-span-7 overflow-y-auto p-6 transition-all duration-300 ease-in-out ${
+                        isSidebarOpen ? "col-span-10" : "col-span-12"
+                    }`}
+                >
                     <Outlet />
-                </div>
+                </main>
             </div>
         </>
     )

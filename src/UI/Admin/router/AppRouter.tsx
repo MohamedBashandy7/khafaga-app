@@ -6,7 +6,8 @@ import Dashboard from "../pages/dashboard/main"
 import NotFound from "../pages/not_found/not_found"
 import ProtectedRoute from "./ProtectedRoute"
 import MainLayout from "../layouts/main.layout"
-// Categories
+import Profile from "../pages/profile/profile"
+
 import { GetAllCategories } from "../pages/categories/getAllCategories"
 import { AddNewCategory } from "../pages/categories/addNewCategory"
 import { EditCategory } from "../pages/categories/EditCategory"
@@ -19,15 +20,18 @@ import { EditProduct } from "../pages/products/EditProduct"
 import { GetAllExpenses } from "../pages/expenses/getAllExpenses"
 import { AddNewExpense } from "../pages/expenses/addNewExpense"
 import { EditExpense } from "../pages/expenses/EditExpense"
+
 import { GetAllEmployees } from "../pages/employees/getAllEmployees"
 import { AddNewEmployee } from "../pages/employees/addNewEmployees"
 import { EditEmployee } from "../pages/employees/editEmployees"
+
 import { DailyAttendance } from "../pages/attendance/DailyAttendance"
 import { AttendanceReport } from "../pages/attendance/AttendanceReport"
+
 import { GetAllSuppliers } from "../pages/suppliers/GetAllSuppliers"
 import { AddSupplier } from "../pages/suppliers/AddSupplier"
 import { EditSupplier } from "../pages/suppliers/EditSupplier"
-// Invoices Purchase
+
 import { GetAllInvoicesPurchase } from "../pages/Invoices/Purchase/GetAllInvoicesPurchase"
 import { AddInvoicePurchase } from "../pages/Invoices/Purchase/AddInvoicePurchase"
 import { EditInvoicePurchase } from "../pages/Invoices/Purchase/EditInvoicePurchase"
@@ -51,6 +55,15 @@ export default function AppRouter() {
                     element={
                         <ProtectedRoute>
                             <Dashboard />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/profile"
+                    element={
+                        <ProtectedRoute>
+                            <Profile />
                         </ProtectedRoute>
                     }
                 />
@@ -90,7 +103,7 @@ export default function AppRouter() {
                         </ProtectedRoute>
                     }
                 />
-                
+
                 <Route
                     path="/products"
                     element={

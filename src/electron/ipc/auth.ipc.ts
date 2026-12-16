@@ -23,6 +23,10 @@ export function registerAuthIPC() {
         return authService.getCurrentUser()
     })
 
+    ipcHandle("auth:updateProfile", async (data: UpdateAdminProfileData) => {
+        return authService.updateProfile(data)
+    })
+
     ipcHandle("login", async (credentials: LoginCredentials) => {
         return authService.login(credentials.email, credentials.password)
     })

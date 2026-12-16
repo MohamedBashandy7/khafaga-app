@@ -1,3 +1,4 @@
+
 type DashboardStats = {
     completedInvoices: number
     remainingInvoices: number
@@ -31,8 +32,22 @@ type SetupAdminResult =
     | { success: false; message: string }
 
 type CurrentAuthUser = {
+    id: string
     name: string
+    email: string
     role: string
+}
+
+type UpdateAdminProfileData = {
+    name: string
+    email: string
+    currentPassword: string
+    newPassword: string
+}
+
+type UpdateAdminProfileResult = {
+    success: boolean
+    message?: string
 }
 
 type FieldError = {
@@ -87,6 +102,7 @@ type UpdateCategoryResponse = {
     message?: string
     errors?: FieldError[]
 }
+
 type StockInvoice = {
     invoiceId: number
     invoiceNo: string
@@ -111,6 +127,7 @@ type SearchCategoriesStockResponse = {
     data: StockCategory[]
     message?: string
 }
+
 type Product = {
     _id: string
     name: string
@@ -416,6 +433,7 @@ type PurchaseStockOperationResponse = {
     message: string
     remainingQuantity?: number
 }
+
 type EventPayloadMapping = {
     statistics: Stats
     getStatisticsData: StaticData
@@ -426,6 +444,7 @@ type EventPayloadMapping = {
     "auth:isSetupRequired": boolean
     "auth:setupSuperAdmin": SetupAdminResult
     "auth:getCurrentUser": CurrentAuthUser | null
+    "auth:updateProfile": UpdateAdminProfileResult
 
     "theme:get": ThemeSettings
     "theme:set": void
@@ -509,6 +528,7 @@ interface Window {
             isSetupRequired: () => Promise<boolean>
             setupSuperAdmin: (data: SetupAdminCredentials) => Promise<SetupAdminResult>
             getCurrentUser: () => Promise<CurrentAuthUser | null>
+            updateProfile: (data: UpdateAdminProfileData) => Promise<UpdateAdminProfileResult>
         }
         theme: {
             get(): Promise<ThemeSettings>

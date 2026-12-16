@@ -280,11 +280,149 @@ export async function getToken(): Promise<string | null> {
 }
 
 export async function getCurrentUser(): Promise<{
+    id: string
     name: string
+    email: string
     role: string
 } | null> {
     const session = await getSession()
-    return session?.user ?? null
+
+    if (!session) return null
+
+    const user = getDatabase().prepare(`
+        SELECT id, name, email, role
+        FROM admins
+        WHERE id = (
+            SELECT admin_id
+            FROM auth_sessions
+            WHERE token_hash = ?
+        )
+    `).get(hashToken(session.token)) as {
+        id: string
+        name: string
+        email: string
+        role: string
+    } | undefined
+
+    return user ?? null
+}
+
+export async function updateProfile(
+    data: UpdateAdminProfileData
+): Promise<UpdateAdminProfileResult> {
+    initializeAuthTables()
+
+    const name = data.name.trim()
+    const email = data.email.trim().toLowerCase()
+    const currentPassword = data.currentPassword
+    const newPassword = data.newPassword
+
+    if (!name || !email) {
+        return { success: false, message: "الاسم والبريد الإلكتروني مطلوبان" }
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        return { success: false, message: "البريد الإلكتروني غير صحيح" }
+    }
+
+    if (Boolean(currentPassword) !== Boolean(newPassword)) {
+        return {
+            success: false,
+            message: "لتغيير كلمة المرور أدخل كلمة المرور الحالية والجديدة"
+        }
+    }
+
+    if (newPassword && newPassword.length < 8) {
+        return {
+            success: false,
+            message: "كلمة المرور الجديدة يجب ألا تقل عن 8 أحرف"
+        }
+    }
+
+    const token = await tokenStore.getToken()
+
+    if (!token) {
+        return { success: false, message: "انتهت الجلسة، سجل الدخول مرة أخرى" }
+    }
+
+    const db = getDatabase()
+    const session = db.prepare(`
+        SELECT admin_id
+        FROM auth_sessions
+        WHERE token_hash = ? AND expires_at > ?
+    `).get(hashToken(token), Date.now()) as { admin_id: string } | undefined
+
+    if (!session) {
+        return { success: false, message: "الجلسة غير صالحة، سجل الدخول مرة أخرى" }
+    }
+
+    const admin = db.prepare(`
+        SELECT id, name, email, password_hash, password_salt, role
+        FROM admins
+        WHERE id = ?
+    `).get(session.admin_id) as AdminRecord | undefined
+
+    if (!admin) {
+        return { success: false, message: "الحساب غير موجود" }
+    }
+
+    if (newPassword) {
+        const validPassword = await verifyPassword(
+            currentPassword,
+            admin.password_salt,
+            admin.password_hash
+        )
+
+        if (!validPassword) {
+            return { success: false, message: "كلمة المرور الحالية غير صحيحة" }
+        }
+    }
+
+    const existingEmail = db.prepare(`
+        SELECT id
+        FROM admins
+        WHERE email = ? AND id != ?
+    `).get(email, admin.id) as { id: string } | undefined
+
+    if (existingEmail) {
+        return { success: false, message: "البريد الإلكتروني مستخدم بالفعل" }
+    }
+
+    let passwordHash = admin.password_hash
+    let passwordSalt = admin.password_salt
+
+    if (newPassword) {
+        passwordSalt = randomBytes(32).toString("hex")
+        passwordHash = await hashPassword(newPassword, passwordSalt)
+    }
+
+    try {
+        db.prepare(`
+            UPDATE admins
+            SET
+                name = ?,
+                email = ?,
+                password_hash = ?,
+                password_salt = ?,
+                updated_at = ?
+            WHERE id = ?
+        `).run(
+            name,
+            email,
+            passwordHash,
+            passwordSalt,
+            new Date().toISOString(),
+            admin.id
+        )
+
+        return { success: true, message: "تم تحديث بيانات الحساب بنجاح" }
+    } catch (error) {
+        if (error instanceof Error && error.message.includes("UNIQUE")) {
+            return { success: false, message: "البريد الإلكتروني مستخدم بالفعل" }
+        }
+
+        throw error
+    }
 }
 
 export async function logout(): Promise<void> {

@@ -1,3 +1,4 @@
+
 /// <reference path="../types/types.d.ts" />
 
 const electron = require("electron")
@@ -9,6 +10,8 @@ electron.contextBridge.exposeInMainWorld("electron", {
             ipcInvoke("auth:setupSuperAdmin", data),
         getToken: () => ipcInvoke("getToken"),
         getCurrentUser: () => ipcInvoke("auth:getCurrentUser"),
+        updateProfile: (data: UpdateAdminProfileData) =>
+            ipcInvoke("auth:updateProfile", data),
         login: (credentials: LoginCredentials) => ipcInvoke("login", credentials),
         logout: () => ipcInvoke("logout")
     },
@@ -17,10 +20,12 @@ electron.contextBridge.exposeInMainWorld("electron", {
         get: () => ipcInvoke("theme:get"),
         set: (theme: ThemeSettings) => ipcInvoke("theme:set", theme)
     },
-stats: {
-    getDashboard: () =>
-        ipcInvoke("stats:getDashboard")
-},
+
+    stats: {
+        getDashboard: () =>
+            ipcInvoke("stats:getDashboard")
+    },
+
     categories: {
         getAllCategories: (
             page?: number,
