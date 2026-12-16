@@ -1,5 +1,5 @@
 
-import { useState } from "react"
+import { useState, useRef, useEffect } from "react"
 import NoData from "../../shared/nodata"
 import Loader from "../../shared/loading"
 import { SearchX } from "lucide-react"
@@ -13,6 +13,16 @@ export function SearchCategoriesStock() {
     const [success, setSuccess] = useState("")
     const [deductAmounts, setDeductAmounts] = useState<Record<string, string>>({})
     const [processing, setProcessing] = useState<string | null>(null)
+
+    const searchInputRef = useRef<HTMLInputElement>(null)
+
+    useEffect(() => {
+        const frame = requestAnimationFrame(() => {
+            searchInputRef.current?.focus()
+        })
+
+        return () => cancelAnimationFrame(frame)
+    }, [])
 
     const loadCategories = async (search: string) => {
         const result =
@@ -63,6 +73,10 @@ export function SearchCategoriesStock() {
         setError("")
         setSuccess("")
         setDeductAmounts({})
+
+        requestAnimationFrame(() => {
+            searchInputRef.current?.focus()
+        })
     }
 
     const handleDeduct = async (
@@ -207,6 +221,7 @@ export function SearchCategoriesStock() {
                 className="mb-5 flex flex-wrap gap-3 rounded-xl border border-[#DAD2C7] bg-white p-4 shadow-[0_4px_14px_rgba(0,0,0,0.04)]"
             >
                 <input
+                    ref={searchInputRef}
                     type="text"
                     value={searchInput}
                     onChange={event => setSearchInput(event.target.value)}
