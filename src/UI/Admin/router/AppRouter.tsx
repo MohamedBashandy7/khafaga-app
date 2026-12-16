@@ -37,6 +37,7 @@ import { AddInvoicePurchase } from "../pages/Invoices/Purchase/AddInvoicePurchas
 import { EditInvoicePurchase } from "../pages/Invoices/Purchase/EditInvoicePurchase"
 
 import { GetAllWorkers } from "../pages/workers/getAllWorkers"
+import { AddNewWorker } from "../pages/workers/addNewWorker"
 
 export default function AppRouter() {
     return (
@@ -266,6 +267,16 @@ export default function AppRouter() {
                         </ProtectedRoute>
                     }
                 />
+
+                <Route
+                    path="/workers/add"
+                    element={
+                        <ProtectedRoute>
+                            <AddNewWorker />
+                        </ProtectedRoute>
+                    }
+                />
+
                 <Route
                     path="*"
                     element={<NotFound />}
