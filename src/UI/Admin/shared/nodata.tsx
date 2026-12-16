@@ -1,3 +1,4 @@
+
 interface NoDataProps {
     icon: React.ReactNode
     message: string
@@ -5,9 +6,17 @@ interface NoDataProps {
 
 export default function NoData({ icon, message }: NoDataProps) {
     return (
-        <div className="flex flex-col items-center justify-center py-12">
-            <div className="mb-4 text-white/50">{icon}</div>
-            <p className="text-lg text-white/70">{message}</p>
+        <div
+            className="flex flex-col items-center justify-center py-12"
+            style={{ fontFamily: "Cairo, Tahoma, sans-serif" }}
+        >
+            <div className="mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-[#F6F3EC] text-[#A8A29E]">
+                {icon}
+            </div>
+
+            <p className="text-lg font-extrabold text-[#57534E]">
+                {message}
+            </p>
         </div>
     )
 }

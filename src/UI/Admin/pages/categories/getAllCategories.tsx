@@ -1,3 +1,4 @@
+
 import { useCategories } from "../../Hooks/useCategories"
 import Loader from "../../shared/loading"
 import NoData from "../../shared/nodata"
@@ -9,6 +10,7 @@ import {
     showError,
     showSuccess
 } from "../../../../services/sweetAlert"
+import { Search, RotateCcw, Plus, Pencil, Trash2 } from "lucide-react"
 
 export function GetAllCategories() {
     const {
@@ -93,14 +95,18 @@ export function GetAllCategories() {
 
     if (error) {
         return (
-            <div className="p-6" dir="rtl">
+            <div
+                className="min-h-full bg-[#FAF7F2] p-6"
+                dir="rtl"
+                style={{ fontFamily: "Cairo, Tahoma, sans-serif" }}
+            >
                 <div className="mb-6">
-                    <h1 className="text-2xl font-bold text-white">
+                    <h1 className="text-2xl font-extrabold text-[#1C1917]">
                         التصنيفات
                     </h1>
                 </div>
 
-                <div className="rounded-lg bg-red-500/20 p-4 text-center text-red-400">
+                <div className="rounded-xl border border-red-200 bg-red-50 p-4 text-center font-bold text-red-700">
                     {error}
                 </div>
             </div>
@@ -108,181 +114,177 @@ export function GetAllCategories() {
     }
 
     return (
-        <div className="p-6" dir="rtl">
-            <div className="mb-6 flex items-center justify-between">
+        <div
+            className="min-h-full space-y-6 bg-[#FAF7F2] p-5"
+            dir="rtl"
+            style={{ fontFamily: "Cairo, Tahoma, sans-serif" }}
+        >
+            <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-white">
+                    <h1 className="text-2xl font-extrabold text-[#1C1917]">
                         التصنيفات
                     </h1>
-                    <p className="text-white/70">
+                    <p className="mt-2 text-sm font-semibold text-[#57534E]">
                         إدارة تصنيفات الملابس والمنتجات
                     </p>
                 </div>
 
                 <button
                     onClick={() => navigate("/categories/add")}
-                    className="cursor-pointer rounded-lg bg-green-500/40 px-4 py-2 text-sm font-semibold text-green-300 transition-colors hover:bg-green-500/50"
+                    className="flex items-center gap-2 rounded-lg bg-[#0F766E] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition-all hover:bg-[#115E59] active:scale-[0.98]"
                 >
-                    + إضافة تصنيف جديد
+                    <Plus size={19} strokeWidth={2.5} />
+                    إضافة تصنيف جديد
                 </button>
             </div>
 
             <form
                 onSubmit={handleSearch}
-                className="mb-5 flex flex-wrap gap-3"
+                className="flex flex-wrap items-center gap-3 rounded-xl border border-[#DAD2C7] bg-white p-4 shadow-[0_4px_16px_rgba(0,0,0,0.04)]"
             >
-                <input
-                    type="text"
-                    value={searchInput}
-                    onChange={event => setSearchInput(event.target.value)}
-                    placeholder="ابحث بكود التصنيف أو اسمه..."
-                    className="min-w-[200px] flex-1 rounded-lg border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition-colors placeholder:text-white/40 focus:border-green-500"
-                />
+                <div className="relative min-w-[220px] flex-1">
+                    <Search
+                        size={20}
+                        className="absolute right-4 top-1/2 -translate-y-1/2 text-[#78716C]"
+                    />
+                    <input
+                        type="text"
+                        value={searchInput}
+                        onChange={event => setSearchInput(event.target.value)}
+                        placeholder="ابحث بكود التصنيف أو اسمه..."
+                        className="w-full rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] py-3 pr-12 pl-4 text-base font-bold text-[#1C1917] outline-none transition-colors placeholder:font-semibold placeholder:text-[#A8A29E] focus:border-[#0F766E] focus:bg-white"
+                    />
+                </div>
 
                 <button
                     type="submit"
-                    className="cursor-pointer rounded-lg bg-blue-500/40 px-6 py-3 font-semibold text-blue-300 transition-colors hover:bg-blue-500/50"
+                    className="flex items-center justify-center gap-2 rounded-lg bg-[#0F766E] px-6 py-3 text-sm font-extrabold text-white transition-colors hover:bg-[#115E59]"
                 >
+                    <Search size={18} />
                     بحث
                 </button>
 
                 <button
                     type="button"
                     onClick={handleResetSearch}
-                    className="cursor-pointer rounded-lg bg-white/10 px-6 py-3 font-semibold text-white/70 transition-colors hover:bg-white/20"
+                    className="flex items-center justify-center gap-2 rounded-lg border border-[#DAD2C7] bg-[#F6F3EC] px-5 py-3 text-sm font-extrabold text-[#57534E] transition-colors hover:bg-[#EDE8DF]"
                 >
+                    <RotateCcw size={17} />
                     مسح البحث
                 </button>
             </form>
 
-            <div className="mb-3 text-sm text-white/60">
-                عدد التصنيفات: {total}
+            <div className="flex items-center justify-between">
+                <p className="text-base font-extrabold text-[#57534E]">
+                    عدد التصنيفات:
+                    <span className="mr-2 text-[#0F766E]">
+                        {total.toLocaleString("en-US")}
+                    </span>
+                </p>
             </div>
 
-            <div className="overflow-hidden overflow-x-auto rounded-lg bg-black/20 shadow-lg">
-                <table className="w-full text-center text-white">
-                    <thead className="bg-white/10 text-white">
-                        <tr>
-                            <th className="px-6 py-4 text-sm font-bold uppercase tracking-wider">
-                                كود التصنيف
-                            </th>
+            <div className="overflow-hidden rounded-xl border border-[#DAD2C7] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.05)]">
+                <div className="overflow-x-auto">
+                    <table className="w-full min-w-[600px] text-center">
+                        <thead className="bg-[#F6F3EC] text-[#1C1917]">
+                            <tr>
+                                <th className="px-6 py-4 text-base font-extrabold">
+                                    كود التصنيف
+                                </th>
 
-                            <th className="px-6 py-4 text-sm font-bold uppercase tracking-wider">
-                                اسم التصنيف
-                            </th>
+                                <th className="px-6 py-4 text-base font-extrabold">
+                                    اسم التصنيف
+                                </th>
 
-                            <th className="px-6 py-4 text-sm font-bold uppercase tracking-wider">
-                                الإجراءات
-                            </th>
-                        </tr>
-                    </thead>
+                                <th className="px-6 py-4 text-base font-extrabold">
+                                    الإجراءات
+                                </th>
+                            </tr>
+                        </thead>
 
-                    <tbody className="divide-y divide-white/10">
-                        {categories.length > 0 ? (
-                            categories.map(category => (
-                                <tr
-                                    key={category.code}
-                                    className="transition-colors hover:bg-white/5"
-                                >
-                                    <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
-                                        {category.code}
-                                    </td>
+                        <tbody className="divide-y divide-[#EAE5DC]">
+                            {categories.length > 0 ? (
+                                categories.map(category => (
+                                    <tr
+                                        key={category.code}
+                                        className="transition-colors hover:bg-[#FAF7F2]"
+                                    >
+                                        <td className="whitespace-nowrap px-6 py-4 text-base font-bold tabular-nums text-[#57534E]">
+                                            {category.code}
+                                        </td>
 
-                                    <td className="whitespace-nowrap px-6 py-4 text-sm font-medium">
-                                        {category.name}
-                                    </td>
+                                        <td className="whitespace-nowrap px-6 py-4 text-base font-extrabold text-[#1C1917]">
+                                            {category.name}
+                                        </td>
 
-                                    <td className="whitespace-nowrap px-6 py-4 text-sm">
-                                        <div className="flex justify-center gap-2">
-                                            <Link
-                                                to={`/categories/edit/${category.code}`}
-                                                className="cursor-pointer rounded bg-blue-500/40 px-3 py-1 text-sm text-blue-300 transition-colors hover:bg-blue-500/50"
-                                            >
-                                                تعديل
-                                            </Link>
+                                        <td className="whitespace-nowrap px-6 py-4">
+                                            <div className="flex justify-center gap-2">
+                                                <Link
+                                                    to={`/categories/edit/${category.code}`}
+                                                    className="flex items-center gap-1.5 rounded-lg border border-[#C7DDF5] bg-[#EFF6FF] px-4 py-2 text-sm font-extrabold text-[#2563A6] transition-colors hover:bg-[#DBEAFE]"
+                                                >
+                                                    <Pencil size={16} />
+                                                    تعديل
+                                                </Link>
 
-                                            <button
-                                                onClick={() =>
-                                                    handleDelete(category.code)
-                                                }
-                                                disabled={
-                                                    deletingCode === category.code
-                                                }
-                                                className="cursor-pointer rounded bg-red-500/40 px-3 py-1 text-sm text-red-300 transition-colors hover:bg-red-500/50 disabled:cursor-not-allowed disabled:opacity-50"
-                                            >
-                                                {deletingCode === category.code ? (
-                                                    <span className="flex items-center gap-1">
-                                                        <svg
-                                                            className="h-4 w-4 animate-spin"
-                                                            viewBox="0 0 24 24"
-                                                        >
-                                                            <circle
-                                                                className="opacity-25"
-                                                                cx="12"
-                                                                cy="12"
-                                                                r="10"
-                                                                stroke="currentColor"
-                                                                strokeWidth="4"
-                                                                fill="none"
-                                                            />
-
-                                                            <path
-                                                                className="opacity-75"
-                                                                fill="currentColor"
-                                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                                                            />
-                                                        </svg>
-                                                        جاري...
-                                                    </span>
-                                                ) : (
-                                                    "حذف"
-                                                )}
-                                            </button>
-                                        </div>
+                                                <button
+                                                    onClick={() => handleDelete(category.code)}
+                                                    disabled={deletingCode === category.code}
+                                                    className="flex items-center gap-1.5 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-4 py-2 text-sm font-extrabold text-[#DC2626] transition-colors hover:bg-[#FEE2E2] disabled:cursor-not-allowed disabled:opacity-50"
+                                                >
+                                                    {deletingCode === category.code ? (
+                                                        <>
+                                                            <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-300 border-t-red-600" />
+                                                            جاري...
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <Trash2 size={16} />
+                                                            حذف
+                                                        </>
+                                                    )}
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            ) : (
+                                <tr>
+                                    <td colSpan={3} className="px-6 py-8">
+                                        <NoData
+                                            icon={
+                                                <svg
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="48"
+                                                    height="48"
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    strokeWidth="2"
+                                                    strokeLinecap="round"
+                                                    strokeLinejoin="round"
+                                                >
+                                                    <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4z" />
+                                                    <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                                                    <line x1="12" y1="22.08" x2="12" y2="12" />
+                                                </svg>
+                                            }
+                                            message={
+                                                searchTerm
+                                                    ? "لا توجد نتائج مطابقة للبحث"
+                                                    : "لا توجد تصنيفات"
+                                            }
+                                        />
                                     </td>
                                 </tr>
-                            ))
-                        ) : (
-                            <tr>
-                                <td colSpan={3} className="px-6 py-8">
-                                    <NoData
-                                        icon={
-                                            <svg
-                                                xmlns="http://www.w3.org/2000/svg"
-                                                width="48"
-                                                height="48"
-                                                viewBox="0 0 24 24"
-                                                fill="none"
-                                                stroke="currentColor"
-                                                strokeWidth="2"
-                                                strokeLinecap="round"
-                                                strokeLinejoin="round"
-                                            >
-                                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4z" />
-                                                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
-                                                <line
-                                                    x1="12"
-                                                    y1="22.08"
-                                                    x2="12"
-                                                    y2="12"
-                                                />
-                                            </svg>
-                                        }
-                                        message={
-                                            searchTerm
-                                                ? "لا توجد نتائج مطابقة للبحث"
-                                                : "لا توجد تصنيفات"
-                                        }
-                                    />
-                                </td>
-                            </tr>
-                        )}
-                    </tbody>
-                </table>
+                            )}
+                        </tbody>
+                    </table>
+                </div>
             </div>
 
             {total > 0 && (
-                <div className="mt-4">
+                <div className="rounded-xl border border-[#DAD2C7] bg-white px-4 py-3 shadow-sm">
                     <Pagination
                         currentPage={currentPage}
                         totalPages={totalPages}
