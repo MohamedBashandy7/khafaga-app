@@ -150,40 +150,40 @@ export function SearchCategoriesStock() {
                 [key]: ""
             }))
 
-setCategories(previous =>
-    previous.map(category => {
-        if (category.code !== categoryCode) {
-            return category
-        }
+            setCategories(previous =>
+                previous.map(category => {
+                    if (category.code !== categoryCode) {
+                        return category
+                    }
 
-        return {
-            ...category,
-            invoiceCount: Math.max(0, category.invoiceCount - 1),
-            availableQuantity: Math.max(
-                0,
-                category.availableQuantity -
-                    (invoice.remainingQuantity ?? 0)
-            ),
-            unknownQuantityInvoices: Math.max(
-                0,
-                category.unknownQuantityInvoices -
-                    (invoice.hasUnknownQuantity === 1 ? 1 : 0)
-            ),
-            invoices: category.invoices.map(item =>
-                item.invoiceId === invoice.invoiceId
-                    ? {
-                          ...item,
-                          remainingQuantity: 0,
-                          isClosed: 1,
-                          hasUnknownQuantity: 0
-                      }
-                    : item
+                    return {
+                        ...category,
+                        invoiceCount: Math.max(0, category.invoiceCount - 1),
+                        availableQuantity: Math.max(
+                            0,
+                            category.availableQuantity -
+                                (invoice.remainingQuantity ?? 0)
+                        ),
+                        unknownQuantityInvoices: Math.max(
+                            0,
+                            category.unknownQuantityInvoices -
+                                (invoice.hasUnknownQuantity === 1 ? 1 : 0)
+                        ),
+                        invoices: category.invoices.map(item =>
+                            item.invoiceId === invoice.invoiceId
+                                ? {
+                                      ...item,
+                                      remainingQuantity: 0,
+                                      isClosed: 1,
+                                      hasUnknownQuantity: 0
+                                  }
+                                : item
+                        )
+                    }
+                })
             )
-        }
-    })
-)
 
-setSuccess(result.message || "تم إنهاء الصنف بنجاح")
+            setSuccess(result.message || "تم إنهاء الصنف بنجاح")
         } catch {
             setError("حدث خطأ أثناء إنهاء الصنف")
         } finally {
@@ -192,53 +192,53 @@ setSuccess(result.message || "تم إنهاء الصنف بنجاح")
     }
 
     return (
-        <div className="p-6" dir="rtl">
+        <div className="min-h-full p-4 md:p-6" dir="rtl">
             <div className="mb-6">
-                <h1 className="text-2xl font-bold text-white">
+                <h1 className="text-2xl font-extrabold text-[#1C1917]">
                     بحث الأصناف
                 </h1>
-                <p className="text-white/70">
+                <p className="mt-1 text-sm font-semibold text-[#78716C]">
                     البحث عن الأصناف ومعرفة الكميات والفواتير المرتبطة بها
                 </p>
             </div>
 
             <form
                 onSubmit={handleSearch}
-                className="mb-5 flex flex-wrap gap-3"
+                className="mb-5 flex flex-wrap gap-3 rounded-xl border border-[#DAD2C7] bg-white p-4 shadow-[0_4px_14px_rgba(0,0,0,0.04)]"
             >
                 <input
                     type="text"
                     value={searchInput}
                     onChange={event => setSearchInput(event.target.value)}
                     placeholder="ابحث بكود الصنف أو اسمه..."
-                    className="min-w-[200px] flex-1 rounded-lg border border-white/10 bg-black/20 px-4 py-3 text-white outline-none transition-colors placeholder:text-white/40 focus:border-green-500"
+                    className="min-w-[200px] flex-1 rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] px-4 py-3 text-base font-bold text-[#1C1917] outline-none transition placeholder:text-[#78716C] placeholder:font-bold focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                 />
 
                 <button
                     type="submit"
                     disabled={loading}
-                    className="cursor-pointer rounded-lg bg-blue-500/40 px-6 py-3 font-semibold text-blue-300 transition-colors hover:bg-blue-500/50 disabled:opacity-50"
+                    className="min-w-28 cursor-pointer rounded-lg bg-[#0F766E] px-6 py-3 text-base font-extrabold text-white transition hover:bg-[#0B625B] disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                    بحث
+                    {loading ? "جاري البحث..." : "بحث"}
                 </button>
 
                 <button
                     type="button"
                     onClick={handleReset}
-                    className="cursor-pointer rounded-lg bg-white/10 px-6 py-3 font-semibold text-white/70 transition-colors hover:bg-white/20"
+                    className="cursor-pointer rounded-lg border border-[#DAD2C7] bg-[#F6F3EC] px-6 py-3 text-base font-extrabold text-[#57534E] transition hover:bg-[#EDE8DE]"
                 >
                     مسح البحث
                 </button>
             </form>
 
             {error && (
-                <div className="mb-5 rounded-lg bg-red-500/20 p-4 text-center text-red-400">
+                <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-center text-sm font-bold text-red-700">
                     {error}
                 </div>
             )}
 
             {success && (
-                <div className="mb-5 rounded-lg bg-green-500/20 p-4 text-center text-green-400">
+                <div className="mb-5 rounded-lg border border-green-200 bg-green-50 p-4 text-center text-sm font-bold text-green-700">
                     {success}
                 </div>
             )}
@@ -246,11 +246,11 @@ setSuccess(result.message || "تم إنهاء الصنف بنجاح")
             {loading && <Loader force contained />}
 
             {!loading && searched && !error && categories.length === 0 && (
-                <div className="rounded-lg bg-black/20 p-8">
+                <div className="rounded-xl border border-[#DAD2C7] bg-white p-8 shadow-[0_4px_14px_rgba(0,0,0,0.04)]">
                     <NoData
                         icon={<SearchX size={48} />}
                         message="لا توجد أصناف مطابقة للبحث"
-                    />                
+                    />
                 </div>
             )}
 
@@ -259,15 +259,15 @@ setSuccess(result.message || "تم إنهاء الصنف بنجاح")
                     {categories.map(category => (
                         <div
                             key={category.code}
-                            className="overflow-hidden rounded-lg bg-black/20 shadow-lg"
+                            className="overflow-hidden rounded-xl border border-[#DAD2C7] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.06)]"
                         >
-                            <div className="border-b border-white/10 bg-white/5 p-5">
+                            <div className="border-b border-[#DAD2C7] bg-[#F6F3EC] p-5">
                                 <div className="flex flex-wrap items-center justify-between gap-3">
                                     <div>
-                                        <h2 className="text-xl font-bold text-white">
+                                        <h2 className="text-xl font-extrabold text-[#1C1917]">
                                             {category.name}
                                         </h2>
-                                        <p className="mt-1 text-sm text-white/60">
+                                        <p className="mt-1 text-sm font-bold text-[#78716C]">
                                             كود الصنف: {category.code}
                                         </p>
                                     </div>
@@ -275,68 +275,68 @@ setSuccess(result.message || "تم إنهاء الصنف بنجاح")
                             </div>
 
                             <div className="grid grid-cols-1 gap-3 p-5 sm:grid-cols-3">
-                                <div className="rounded-lg border border-white/10 bg-white/5 p-4">
-                                    <p className="text-center text-sm text-white/60">
+                                <div className="rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] p-4">
+                                    <p className="text-center text-sm font-bold text-[#78716C]">
                                         عدد فواتير الشراء
                                     </p>
-                                    <p className="mt-2 text-center text-2xl font-bold text-blue-300">
+                                    <p className="mt-2 text-center text-2xl font-extrabold text-[#0F766E]">
                                         {category.invoiceCount}
                                     </p>
                                 </div>
 
-                                <div className="rounded-lg border border-white/10 bg-white/5 p-4">
-                                    <p className="text-center text-sm text-white/60">
+                                <div className="rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] p-4">
+                                    <p className="text-center text-sm font-bold text-[#78716C]">
                                         إجمالي الكمية المتاحة
                                     </p>
-                                    <p className="mt-2 text-center text-2xl font-bold text-green-300">
+                                    <p className="mt-2 text-center text-2xl font-extrabold text-green-700">
                                         {category.availableQuantity}
                                     </p>
                                 </div>
 
-                                <div className="rounded-lg border border-white/10 bg-white/5 p-4">
-                                    <p className="text-center text-sm text-white/60">
+                                <div className="rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] p-4">
+                                    <p className="text-center text-sm font-bold text-[#78716C]">
                                         عدد الفواتير بكمية مجهولة
                                     </p>
-                                    <p className="mt-2 text-center text-2xl font-bold text-yellow-300">
+                                    <p className="mt-2 text-center text-2xl font-extrabold text-[#D97706]">
                                         {category.unknownQuantityInvoices}
                                     </p>
                                 </div>
                             </div>
 
                             <div className="px-5 pb-5">
-                                <h3 className="mb-3 font-bold text-white">
+                                <h3 className="mb-3 text-base font-extrabold text-[#1C1917]">
                                     فواتير الشراء
                                 </h3>
 
-                                <div className="overflow-x-auto rounded-lg border border-white/10">
-                                    <table className="w-full text-center text-white">
-                                        <thead className="bg-white/10">
+                                <div className="overflow-x-auto rounded-lg border border-[#DAD2C7]">
+                                    <table className="w-full min-w-[1050px] text-center text-[#1C1917]">
+                                        <thead className="bg-[#F6F3EC]">
                                             <tr>
-                                                <th className="px-4 py-3 text-sm">
+                                                <th className="px-4 py-4 text-sm font-extrabold">
                                                     رقم الفاتورة
                                                 </th>
-                                                <th className="px-4 py-3 text-sm">
+                                                <th className="px-4 py-4 text-sm font-extrabold">
                                                     تاريخ الفاتورة
                                                 </th>
-                                                <th className="px-4 py-3 text-sm">
+                                                <th className="px-4 py-4 text-sm font-extrabold">
                                                     الكمية الأصلية
                                                 </th>
-                                                <th className="px-4 py-3 text-sm">
+                                                <th className="px-4 py-4 text-sm font-extrabold">
                                                     الكمية المتبقية
                                                 </th>
-                                                <th className="px-4 py-3 text-sm">
+                                                <th className="px-4 py-4 text-sm font-extrabold">
                                                     الحالة
                                                 </th>
-                                                <th className="px-4 py-3 text-sm">
+                                                <th className="px-4 py-4 text-sm font-extrabold">
                                                     خصم كمية
                                                 </th>
-                                                <th className="px-4 py-3 text-sm">
+                                                <th className="px-4 py-4 text-sm font-extrabold">
                                                     الإجراءات
                                                 </th>
                                             </tr>
                                         </thead>
 
-                                        <tbody className="divide-y divide-white/10">
+                                        <tbody className="divide-y divide-[#E7E0D6]">
                                             {category.invoices.map(invoice => {
                                                 const key = `${category.code}-${invoice.invoiceId}`
                                                 const isClosed = invoice.isClosed === 1
@@ -348,25 +348,25 @@ setSuccess(result.message || "تم إنهاء الصنف بنجاح")
                                                         key={invoice.invoiceId}
                                                         className={`transition-colors ${
                                                             isClosed
-                                                                ? "bg-red-500/15 text-red-300"
-                                                                : "hover:bg-white/5"
+                                                                ? "bg-red-50"
+                                                                : "hover:bg-[#FAF7F2]"
                                                         }`}
                                                     >
-                                                        <td className="px-4 py-3 text-sm">
+                                                        <td className="px-4 py-4 text-sm font-bold">
                                                             {invoice.invoiceNo}
                                                         </td>
 
-                                                        <td className="px-4 py-3 text-sm">
+                                                        <td className="px-4 py-4 text-sm font-semibold text-[#57534E]">
                                                             {invoice.invoiceDate}
                                                         </td>
 
-                                                        <td className="px-4 py-3 text-sm">
+                                                        <td className="px-4 py-4 text-sm font-semibold">
                                                             {isUnknown
                                                                 ? "كمية غير معروفة"
                                                                 : invoice.quantity ?? 0}
                                                         </td>
 
-                                                        <td className="px-4 py-3 text-sm font-bold">
+                                                        <td className="px-4 py-4 text-sm font-extrabold">
                                                             {isClosed
                                                                 ? 0
                                                                 : isUnknown
@@ -374,19 +374,19 @@ setSuccess(result.message || "تم إنهاء الصنف بنجاح")
                                                                     : invoice.remainingQuantity ?? 0}
                                                         </td>
 
-                                                        <td className="px-4 py-3 text-sm">
+                                                        <td className="px-4 py-4 text-sm">
                                                             {isClosed ? (
-                                                                <span className="font-bold text-red-400">
+                                                                <span className="inline-flex rounded-full border border-red-200 bg-red-50 px-3 py-1 font-extrabold text-red-700">
                                                                     منتهي
                                                                 </span>
                                                             ) : (
-                                                                <span className="font-bold text-green-400">
+                                                                <span className="inline-flex rounded-full border border-green-200 bg-green-50 px-3 py-1 font-extrabold text-green-700">
                                                                     مفتوح
                                                                 </span>
                                                             )}
                                                         </td>
 
-                                                        <td className="px-4 py-3">
+                                                        <td className="px-4 py-4">
                                                             <input
                                                                 type="number"
                                                                 min="0"
@@ -403,12 +403,13 @@ setSuccess(result.message || "تم إنهاء الصنف بنجاح")
                                                                         [key]: event.target.value
                                                                     }))
                                                                 }
+                                                                onWheel={event => event.currentTarget.blur()}
                                                                 placeholder="الكمية"
-                                                                className="w-24 rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-center text-white outline-none focus:border-blue-500 disabled:opacity-40"
+                                                                className="w-28 rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] px-3 py-2.5 text-center text-sm font-bold text-[#1C1917] outline-none transition placeholder:text-[#78716C] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 disabled:cursor-not-allowed disabled:bg-[#F6F3EC] disabled:opacity-50"
                                                             />
                                                         </td>
 
-                                                        <td className="px-4 py-3">
+                                                        <td className="px-4 py-4">
                                                             <div className="flex flex-wrap justify-center gap-2">
                                                                 <button
                                                                     type="button"
@@ -420,7 +421,7 @@ setSuccess(result.message || "تم إنهاء الصنف بنجاح")
                                                                     onClick={() =>
                                                                         handleDeduct(invoice, category.code)
                                                                     }
-                                                                    className="rounded-lg bg-blue-500/30 px-3 py-2 text-sm font-semibold text-blue-300 transition-colors hover:bg-blue-500/50 disabled:cursor-not-allowed disabled:opacity-40"
+                                                                    className="min-w-16 rounded-lg bg-[#CDEEE5] px-4 py-2 text-sm font-extrabold text-[#0F766E] transition hover:bg-[#B8E5D9] disabled:cursor-not-allowed disabled:opacity-40"
                                                                 >
                                                                     {isProcessing
                                                                         ? "جاري التنفيذ..."
@@ -433,7 +434,7 @@ setSuccess(result.message || "تم إنهاء الصنف بنجاح")
                                                                     onClick={() =>
                                                                         handleClose(invoice, category.code)
                                                                     }
-                                                                    className="rounded-lg bg-red-500/30 px-3 py-2 text-sm font-semibold text-red-300 transition-colors hover:bg-red-500/50 disabled:cursor-not-allowed disabled:opacity-40"
+                                                                    className="rounded-lg bg-red-50 px-4 py-2 text-sm font-extrabold text-red-700 transition hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-40"
                                                                 >
                                                                     إنهاء
                                                                 </button>
