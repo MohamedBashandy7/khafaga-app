@@ -45,6 +45,7 @@ import { EditDevice } from "../pages/devices/editDevice"
 
 import { GetAllCompanies } from "../pages/companies/getAllCompanies"
 import { AddNewCompany } from "../pages/companies/addNewCompany"
+import { EditCompany } from "../pages/companies/editCompany"
 
 export default function AppRouter() {
     return (
@@ -94,6 +95,7 @@ export default function AppRouter() {
 
                 <Route path="/companies" element={<ProtectedRoute><GetAllCompanies /></ProtectedRoute>} />
                 <Route path="/companies/add" element={<ProtectedRoute><AddNewCompany /></ProtectedRoute>} />
+                <Route path="/companies/edit/:id" element={<ProtectedRoute><EditCompany /></ProtectedRoute>} />
                 <Route path="*" element={<NotFound />} />
             </Route>
         </Routes>
