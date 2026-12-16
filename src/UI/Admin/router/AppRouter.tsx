@@ -41,7 +41,7 @@ import { EditWorker } from "../pages/workers/editWorker"
 
 import { GetAllDevices } from "../pages/devices/getAllDevices"
 import { AddNewDevice } from "../pages/devices/addNewDevice"
-// import { EditDevice } from "../pages/devices/EditDevice"
+import { EditDevice } from "../pages/devices/editDevice"
 
 export default function AppRouter() {
     return (
@@ -87,7 +87,7 @@ export default function AppRouter() {
 
                 <Route path="/devices" element={<ProtectedRoute><GetAllDevices /></ProtectedRoute>} />
                 <Route path="/devices/add" element={<ProtectedRoute><AddNewDevice /></ProtectedRoute>} />
-                {/* <Route path="/devices/edit/:id" element={<ProtectedRoute><EditDevice /></ProtectedRoute>} /> */}
+                <Route path="/devices/edit/:id" element={<ProtectedRoute><EditDevice /></ProtectedRoute>} />
 
                 <Route path="*" element={<NotFound />} />
             </Route>
