@@ -128,6 +128,48 @@ type SearchCategoriesStockResponse = {
     message?: string
 }
 
+type AppWorker = {
+    id: number
+    name: string
+    phone: string
+}
+
+type WorkersResponse = {
+    success: boolean
+    data: AppWorker[]
+    total: number
+    currentPage: number
+    totalPages: number
+    message?: string
+}
+
+type CreateWorkerResponse = {
+    success: boolean
+    data?: AppWorker
+    message?: string
+    errors?: FieldError[]
+}
+
+type DeleteWorkerResponse = {
+    success: boolean
+    message?: string
+    data?: number
+}
+
+type UpdateWorkerResponse = {
+    success: boolean
+    data?: AppWorker
+    message?: string
+    errors?: FieldError[]
+}
+
+type GetWorkerResponse = {
+    success: boolean
+    data?: AppWorker
+    message?: string
+    errors?: FieldError[]
+}
+
 type Product = {
     _id: string
     name: string
@@ -458,6 +500,12 @@ type EventPayloadMapping = {
     "categories:get": GetCategoryResponse
     "categories:searchStock": SearchCategoriesStockResponse
 
+    "workers:getAll": WorkersResponse
+    "workers:create": CreateWorkerResponse
+    "workers:delete": DeleteWorkerResponse
+    "workers:update": UpdateWorkerResponse
+    "workers:get": GetWorkerResponse
+
     "products:getAll": ProductsResponse
     "products:create": CreateProductResponse
     "products:delete": DeleteProductResponse
@@ -554,6 +602,24 @@ interface Window {
                 search?: string
             ): Promise<SearchCategoriesStockResponse>
             getCategory(code: string): Promise<GetCategoryResponse>
+        }
+        workers: {
+            getAllWorkers(
+                page?: number,
+                limit?: number,
+                search?: string
+            ): Promise<WorkersResponse>
+            createWorker(
+                name: string,
+                phone: string
+            ): Promise<CreateWorkerResponse>
+            deleteWorker(id: number): Promise<DeleteWorkerResponse>
+            updateWorker(
+                id: number,
+                name: string,
+                phone: string
+            ): Promise<UpdateWorkerResponse>
+            getWorker(id: number): Promise<GetWorkerResponse>
         }
         products: {
             getAllProducts(page?: number, limit?: number): Promise<ProductsResponse>

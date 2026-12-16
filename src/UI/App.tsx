@@ -14,6 +14,7 @@ import DailyAttendanceProvider from "./Admin/Providers/Attendance/DailyAttendanc
 import AttendanceReportProvider from "./Admin/Providers/Attendance/AttendanceReportProvider"
 import SuppliersProvider from "./Admin/Providers/Suppliers/SuppliersProvider"
 import InvoicesPurchaseProvider from "./Admin/Providers/Invoices/Purchase/PurchaseProvider"
+import WorkersProvider from "./Admin/Providers/Workers/WorkersProvider"
 
 export default function App() {
     return (
@@ -28,10 +29,12 @@ export default function App() {
                                         <AttendanceReportProvider>
                                             <InvoicesPurchaseProvider>
                                                 <SuppliersProvider>
-                                                    <Loader />
-                                                    <AuthGate>
-                                                        <AppRouter />
-                                                    </AuthGate>
+                                                    <WorkersProvider>
+                                                        <Loader />
+                                                        <AuthGate>
+                                                            <AppRouter />
+                                                        </AuthGate>
+                                                    </WorkersProvider>
                                                 </SuppliersProvider>
                                             </InvoicesPurchaseProvider>
                                         </AttendanceReportProvider>

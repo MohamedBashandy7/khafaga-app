@@ -48,6 +48,27 @@ electron.contextBridge.exposeInMainWorld("electron", {
             ipcInvoke("categories:get", code)
     },
 
+    workers: {
+        getAllWorkers: (
+            page?: number,
+            limit?: number,
+            search?: string
+        ) =>
+            ipcInvoke("workers:getAll", {
+                page,
+                limit,
+                search
+            }),
+        createWorker: (name: string, phone: string) =>
+            ipcInvoke("workers:create", { name, phone }),
+        deleteWorker: (id: number) =>
+            ipcInvoke("workers:delete", id),
+        updateWorker: (id: number, name: string, phone: string) =>
+            ipcInvoke("workers:update", id, name, phone),
+        getWorker: (id: number) =>
+            ipcInvoke("workers:get", id)
+    },
+
     products: {
         getAllProducts: (page?: number, limit?: number) =>
             ipcInvoke("products:getAll", { page, limit }),

@@ -1,6 +1,11 @@
-
 import { NavLink } from "react-router-dom"
-import logo from "../../../../src/assets/app-icon.ico"
+import {
+    LayoutDashboard,
+    Tags,
+    Receipt,
+    Search,
+    Users
+} from "lucide-react"
 
 export default function Sidebar() {
     return (
@@ -12,7 +17,7 @@ export default function Sidebar() {
             <div className="flex h-[75px] shrink-0 items-center justify-center border-b border-[#DAD2C7] bg-white px-3">
                 <a href="/" className="flex items-center gap-3">
                     <h2 className="text-[20px] font-extrabold leading-none text-[#1C1917]">
-                        مركز النور                   
+                        مركز النور
                     </h2>
                 </a>
             </div>
@@ -20,28 +25,35 @@ export default function Sidebar() {
             <ul className="flex flex-1 flex-col gap-2 overflow-y-auto p-3">
                 <SidebarItem
                     to="/"
-                    icon="zmdi-view-dashboard"
+                    icon={<LayoutDashboard size={21} />}
                     label="لوحة التحكم"
                     end
                 />
 
                 <SidebarItem
                     to="/categories"
-                    icon="zmdi-widgets"
+                    icon={<Tags size={21} />}
                     label="الأصناف"
                     end
                 />
 
                 <SidebarItem
                     to="/invoices/purchase"
-                    icon="zmdi-receipt"
+                    icon={<Receipt size={21} />}
                     label="فواتير الشراء"
                 />
 
                 <SidebarItem
                     to="/categories/stock"
-                    icon="zmdi-search"
+                    icon={<Search size={21} />}
                     label="بحث الأصناف"
+                />
+
+                <SidebarItem
+                    to="/workers"
+                    icon={<Users size={21} />}
+                    label="العمال"
+                    end
                 />
             </ul>
         </aside>
@@ -57,7 +69,7 @@ function SidebarItem({
     end = false
 }: {
     to: string
-    icon: string
+    icon: React.ReactNode
     label: string
     badge?: string
     external?: boolean
@@ -79,7 +91,7 @@ function SidebarItem({
                     rel="noreferrer"
                     className={linkClass({ isActive: false })}
                 >
-                    <i className={`zmdi ${icon} text-xl`} />
+                    {icon}
                     <span>{label}</span>
                 </a>
             ) : (
@@ -88,7 +100,7 @@ function SidebarItem({
                     end={end}
                     className={linkClass}
                 >
-                    <i className={`zmdi ${icon} text-xl`} />
+                    {icon}
                     <span>{label}</span>
                     {badge && (
                         <span className="mr-auto rounded-md bg-[#F6F3EC] px-2 py-1 text-xs font-bold text-[#0F766E]">

@@ -1,3 +1,4 @@
+
 import {
     app,
     BrowserWindow,
@@ -11,6 +12,7 @@ import { registerAuthIPC } from "./ipc/auth.ipc.js"
 import { registerStatsIPC } from "./ipc/stats.ipc.js"
 import { registerStoreIPC } from "./ipc/store.ipc.js"
 import { registerCategoriesIPC } from "./ipc/categories.ipc.js"
+import { registerWorkersIPC } from "./ipc/workers.ipc.js"
 import { registerProductsIPC } from "./ipc/products.ipc.js"
 import { registerExpensesIPC } from "./ipc/expenses.ipc.js"
 import { registerEmployeesIPC } from "./ipc/employees.ipc.js"
@@ -42,6 +44,7 @@ app.whenReady().then(() => {
     registerAuthIPC()
     registerStoreIPC()
     registerCategoriesIPC()
+    registerWorkersIPC()
     registerProductsIPC()
     registerExpensesIPC()
     registerEmployeesIPC()
