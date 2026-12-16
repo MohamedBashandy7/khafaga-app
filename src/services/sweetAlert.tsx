@@ -1,16 +1,27 @@
+
 import Swal from "sweetalert2"
 
+const keyboardOptions = {
+    allowEnterKey: true,
+    focusConfirm: true,
+    keydownListenerCapture: true,
+    stopKeydownPropagation: true
+}
+
 const tailwindSwal = Swal.mixin({
+    ...keyboardOptions,
     customClass: {
         confirmButton:
             "bg-green-500 hover:bg-green-600 text-white font-bold py-2 px-4 rounded ml-2",
-        cancelButton: "bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded"
+        cancelButton:
+            "bg-red-500 hover:bg-red-600 text-white font-bold py-2 px-4 rounded"
     },
     buttonsStyling: false
 })
 
 export const draggableAlert = () => {
     Swal.fire({
+        ...keyboardOptions,
         title: "Drag me!",
         icon: "success",
         draggable: true
@@ -18,7 +29,8 @@ export const draggableAlert = () => {
 }
 
 export const showError = (message: string, title = "خطأ") => {
-    Swal.fire({
+    return Swal.fire({
+        ...keyboardOptions,
         icon: "error",
         title,
         text: message
@@ -26,7 +38,8 @@ export const showError = (message: string, title = "خطأ") => {
 }
 
 export const showSuccess = (message: string, title = "تم") => {
-    Swal.fire({
+    return Swal.fire({
+        ...keyboardOptions,
         icon: "success",
         title,
         text: message
@@ -43,13 +56,16 @@ export const confirmDelete = async () => {
         cancelButtonText: "لا، إلغاء",
         reverseButtons: true
     })
+
     if (!result.isConfirmed) {
         await tailwindSwal.fire({
             title: "أُلغي",
             icon: "error"
         })
+
         return false
     }
+
     return true
 }
 
@@ -60,6 +76,7 @@ export const customConfirm = async (
     cancelText = "إلغاء"
 ) => {
     const result = await Swal.fire({
+        ...keyboardOptions,
         title,
         text,
         icon: "warning",
@@ -69,5 +86,6 @@ export const customConfirm = async (
         confirmButtonText: confirmText,
         cancelButtonText: cancelText
     })
+
     return result.isConfirmed
 }

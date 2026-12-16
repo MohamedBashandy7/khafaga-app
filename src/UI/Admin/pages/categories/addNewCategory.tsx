@@ -1,4 +1,5 @@
-import { useState } from "react"
+
+import { useState, useEffect, useRef } from "react"
 import { useNavigate } from "react-router-dom"
 import { showError, showSuccess } from "../../../../services/sweetAlert"
 import { Plus, Shapes, ArrowRight, LoaderCircle } from "lucide-react"
@@ -9,6 +10,11 @@ export function AddNewCategory() {
     const [errors, setErrors] = useState<FieldError[]>([])
     const [loading, setLoading] = useState(false)
     const navigate = useNavigate()
+    const codeRef = useRef<HTMLInputElement>(null)
+
+    useEffect(() => {
+        codeRef.current?.focus()
+    }, [])
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -52,7 +58,7 @@ export function AddNewCategory() {
             )
 
             if (result.success) {
-                showSuccess("تم إضافة التصنيف بنجاح")
+                await showSuccess("تم إضافة التصنيف بنجاح")
                 navigate("/categories")
             } else {
                 if (result.errors?.length) {
@@ -101,6 +107,7 @@ export function AddNewCategory() {
                             </label>
 
                             <input
+                                ref={codeRef}
                                 type="text"
                                 inputMode="numeric"
                                 value={code}

@@ -1,9 +1,10 @@
+
 import { useCategories } from "../../Hooks/useCategories"
 import Loader from "../../shared/loading"
 import NoData from "../../shared/nodata"
 import Pagination from "../../shared/Pagination"
-import { useEffect, useState } from "react"
-import { useNavigate, Link } from "react-router-dom"
+import { useEffect, useRef, useState } from "react"
+import { useNavigate, useLocation, Link } from "react-router-dom"
 import {
     confirmDelete,
     showError,
@@ -22,6 +23,10 @@ export function GetAllCategories() {
     } = useCategories()
 
     const navigate = useNavigate()
+    const location = useLocation()
+
+    const searchRef = useRef<HTMLInputElement>(null)
+    const addButtonRef = useRef<HTMLButtonElement>(null)
 
     const [deletingCode, setDeletingCode] = useState<string | null>(null)
     const [searchInput, setSearchInput] = useState("")
@@ -30,12 +35,50 @@ export function GetAllCategories() {
     const itemsPerPage = 10
 
     useEffect(() => {
+        const focusSearch = () => {
+            const input = searchRef.current
+
+            if (!input) return
+
+            input.focus()
+            input.setSelectionRange(input.value.length, input.value.length)
+        }
+
+        focusSearch()
+
+        const observer = new MutationObserver(() => {
+            const input = searchRef.current
+
+            if (!input) return
+
+            const alertOpen = document.querySelector(".swal2-container")
+
+            if (!alertOpen && document.activeElement !== input) {
+                focusSearch()
+            }
+        })
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        })
+
+        return () => {
+            observer.disconnect()
+        }
+    }, [location.key])
+
+    useEffect(() => {
         fetchCategories(currentPage, itemsPerPage, searchInput.trim())
     }, [fetchCategories, currentPage, searchInput])
 
     const handleResetSearch = () => {
         setSearchInput("")
         setCurrentPage(1)
+
+        requestAnimationFrame(() => {
+            searchRef.current?.focus()
+        })
     }
 
     const handleDelete = async (code: string) => {
@@ -48,7 +91,7 @@ export function GetAllCategories() {
             const result = await window.electron.categories.deleteCategory(code)
 
             if (result.success) {
-                showSuccess("تم حذف التصنيف بنجاح")
+                await showSuccess("تم حذف التصنيف بنجاح")
 
                 const nextTotal = total - 1
                 const nextTotalPages = Math.ceil(nextTotal / itemsPerPage)
@@ -113,6 +156,7 @@ export function GetAllCategories() {
                 </div>
 
                 <button
+                    ref={addButtonRef}
                     onClick={() => navigate("/categories/add")}
                     className="flex items-center gap-2 rounded-lg bg-[#0F766E] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition-all hover:bg-[#115E59] active:scale-[0.98]"
                 >
@@ -128,11 +172,18 @@ export function GetAllCategories() {
                         className="absolute right-4 top-1/2 -translate-y-1/2 text-[#78716C]"
                     />
                     <input
+                        ref={searchRef}
                         type="text"
                         value={searchInput}
                         onChange={event => {
                             setSearchInput(event.target.value)
                             setCurrentPage(1)
+                        }}
+                        onKeyDown={event => {
+                            if (event.key === "Tab" && !event.shiftKey) {
+                                event.preventDefault()
+                                addButtonRef.current?.focus()
+                            }
                         }}
                         placeholder="ابحث بكود التصنيف أو اسمه..."
                         className="w-full rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] py-3 pr-12 pl-4 text-base font-bold text-[#1C1917] outline-none transition-colors placeholder:font-semibold placeholder:text-[#A8A29E] focus:border-[#0F766E] focus:bg-white"
@@ -174,35 +225,22 @@ export function GetAllCategories() {
                                     <table className="w-full min-w-[600px] text-center">
                                         <thead className="bg-[#F6F3EC] text-[#1C1917]">
                                             <tr>
-                                                <th className="px-6 py-4 text-base font-extrabold">
-                                                    كود التصنيف
-                                                </th>
-
-                                                <th className="px-6 py-4 text-base font-extrabold">
-                                                    اسم التصنيف
-                                                </th>
-
-                                                <th className="px-6 py-4 text-base font-extrabold">
-                                                    الإجراءات
-                                                </th>
+                                                <th className="px-6 py-4 text-base font-extrabold">كود التصنيف</th>
+                                                <th className="px-6 py-4 text-base font-extrabold">اسم التصنيف</th>
+                                                <th className="px-6 py-4 text-base font-extrabold">الإجراءات</th>
                                             </tr>
                                         </thead>
 
                                         <tbody className="divide-y divide-[#EAE5DC]">
                                             {categories.length > 0 ? (
                                                 categories.map(category => (
-                                                    <tr
-                                                        key={category.code}
-                                                        className="transition-colors hover:bg-[#FAF7F2]"
-                                                    >
+                                                    <tr key={category.code} className="transition-colors hover:bg-[#FAF7F2]">
                                                         <td className="whitespace-nowrap px-6 py-4 text-base font-bold tabular-nums text-[#57534E]">
                                                             {category.code}
                                                         </td>
-
                                                         <td className="whitespace-nowrap px-6 py-4 text-base font-extrabold text-[#1C1917]">
                                                             {category.name}
                                                         </td>
-
                                                         <td className="whitespace-nowrap px-6 py-4">
                                                             <div className="flex justify-center gap-2">
                                                                 <Link

@@ -1,8 +1,9 @@
-import { useState, useEffect } from "react"
+
+import { useState, useEffect, useRef } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { showError, showSuccess } from "../../../../services/sweetAlert"
 import Loader from "../../shared/loading"
-import { Pencil, ArrowRight, LoaderCircle, Shapes } from "lucide-react"
+import { Pencil, ArrowRight, LoaderCircle } from "lucide-react"
 
 export function EditCategory() {
     const { id } = useParams<{ id: string }>()
@@ -13,6 +14,7 @@ export function EditCategory() {
     const [loading, setLoading] = useState(false)
     const [pageLoading, setPageLoading] = useState(true)
     const navigate = useNavigate()
+    const nameRef = useRef<HTMLInputElement>(null)
 
     useEffect(() => {
         if (!id) {
@@ -40,6 +42,12 @@ export function EditCategory() {
             }
         })()
     }, [id, navigate])
+
+    useEffect(() => {
+        if (!pageLoading && nameRef.current) {
+            nameRef.current.focus()
+        }
+    }, [pageLoading])
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault()
@@ -84,7 +92,7 @@ export function EditCategory() {
             )
 
             if (result.success) {
-                showSuccess("تم تحديث التصنيف بنجاح")
+                await showSuccess("تم تحديث التصنيف بنجاح")
                 navigate("/categories")
             } else {
                 if (result.errors?.length) {
@@ -167,6 +175,7 @@ export function EditCategory() {
                             </label>
 
                             <input
+                                ref={nameRef}
                                 type="text"
                                 value={name}
                                 disabled={loading}
