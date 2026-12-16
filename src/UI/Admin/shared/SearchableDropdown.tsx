@@ -1,4 +1,6 @@
-import { useState, useRef, useEffect } from "react"
+
+import { useState, useRef, useEffect, useCallback } from "react"
+import { createPortal } from "react-dom"
 
 interface SearchableDropdownProps {
     options: { _id: string; name: string }[]
@@ -19,57 +21,132 @@ export function SearchableDropdown({
 }: SearchableDropdownProps) {
     const [isOpen, setIsOpen] = useState(false)
     const [search, setSearch] = useState("")
+    const [position, setPosition] = useState({
+        top: 0,
+        left: 0,
+        width: 0,
+        maxHeight: 135
+    })
+
     const containerRef = useRef<HTMLDivElement>(null)
+    const buttonRef = useRef<HTMLButtonElement>(null)
+    const dropdownRef = useRef<HTMLDivElement>(null)
 
     const selectedOption = options.find((opt) => opt._id === value)
+
     const filteredOptions = options.filter((opt) =>
         opt.name.toLowerCase().includes(search.toLowerCase())
     )
 
+    const updatePosition = useCallback(() => {
+        if (!buttonRef.current) return
+
+        const rect = buttonRef.current.getBoundingClientRect()
+        const spaceBelow = window.innerHeight - rect.bottom
+        const spaceAbove = rect.top
+        const dropdownHeight = 190
+
+        const showAbove = spaceBelow < dropdownHeight && spaceAbove > spaceBelow
+
+        setPosition({
+            top: showAbove
+                ? Math.max(8, rect.top - dropdownHeight - 8)
+                : rect.bottom + 8,
+            left: rect.left,
+            width: rect.width,
+            maxHeight: Math.max(
+                90,
+                Math.min(135, (showAbove ? spaceAbove : spaceBelow) - 55)
+            )
+        })
+    }, [])
+
+    useEffect(() => {
+        if (!isOpen) return
+
+        updatePosition()
+
+        const handleScroll = () => updatePosition()
+        const handleResize = () => updatePosition()
+
+        window.addEventListener("scroll", handleScroll, true)
+        window.addEventListener("resize", handleResize)
+
+        return () => {
+            window.removeEventListener("scroll", handleScroll, true)
+            window.removeEventListener("resize", handleResize)
+        }
+    }, [isOpen, updatePosition])
+
     useEffect(() => {
         function handleClickOutside(e: MouseEvent) {
-            if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
-                setIsOpen(false)
-                setSearch("")
+            const target = e.target as Node
+
+            if (
+                containerRef.current?.contains(target) ||
+                dropdownRef.current?.contains(target)
+            ) {
+                return
             }
+
+            setIsOpen(false)
+            setSearch("")
         }
+
         document.addEventListener("mousedown", handleClickOutside)
-        return () => document.removeEventListener("mousedown", handleClickOutside)
+
+        return () => {
+            document.removeEventListener("mousedown", handleClickOutside)
+        }
     }, [])
 
     return (
-        <div
-            ref={containerRef}
-            className="relative">
+        <div ref={containerRef} className="relative w-full" dir="rtl">
             <style>{`
                 .custom-scrollbar::-webkit-scrollbar {
                     width: 6px;
                 }
                 .custom-scrollbar::-webkit-scrollbar-track {
-                    background: rgba(255, 255, 255, 0.05);
+                    background: #F6F3EC;
                     border-radius: 10px;
                 }
                 .custom-scrollbar::-webkit-scrollbar-thumb {
-                    background: rgba(255, 255, 255, 0.2);
+                    background: #C8BFB2;
                     border-radius: 10px;
                 }
                 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-                    background: rgba(255, 255, 255, 0.35);
+                    background: #A89D8E;
                 }
             `}</style>
+
             <button
+                ref={buttonRef}
                 type="button"
                 disabled={disabled}
-                onClick={() => setIsOpen(!isOpen)}
-                className={`w-full rounded-xl bg-gray-800 px-4 py-3 text-right text-white outline-none ring-1 ring-white/10 hover:ring-white/20 focus:ring-2 focus:ring-green-500/50 transition-all duration-200 flex items-center justify-between ${error ? "ring-2 ring-red-500" : ""} ${disabled ? "opacity-50 cursor-not-allowed" : ""}`}>
-                <span className={selectedOption ? "text-white" : "text-white/50"}>
+                onClick={() => {
+                    if (!isOpen) {
+                        setIsOpen(true)
+                    } else {
+                        setIsOpen(false)
+                        setSearch("")
+                    }
+                }}
+                className={`w-full min-h-[46px] rounded-lg border bg-[#FAF7F2] px-4 py-3 text-right text-base font-bold text-[#1C1917] outline-none transition-all duration-200 flex items-center justify-between gap-3 hover:border-[#B8ADA0] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
+                    error ? "border-red-500 ring-2 ring-red-500/10" : "border-[#DAD2C7]"
+                } ${disabled ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+            >
+                <span className={`truncate ${selectedOption ? "text-[#1C1917]" : "text-[#78716C]"}`}>
                     {selectedOption ? selectedOption.name : placeholder}
                 </span>
+
                 <svg
-                    className={`w-4 h-4 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
+                    className={`w-5 h-5 shrink-0 text-[#57534E] transition-transform duration-200 ${
+                        isOpen ? "rotate-180" : ""
+                    }`}
                     fill="none"
                     stroke="currentColor"
-                    viewBox="0 0 24 24">
+                    viewBox="0 0 24 24"
+                >
                     <path
                         strokeLinecap="round"
                         strokeLinejoin="round"
@@ -79,20 +156,35 @@ export function SearchableDropdown({
                 </svg>
             </button>
 
-            {isOpen && (
-                <div className="absolute z-50 mt-1 w-full rounded-xl bg-gray-800 border border-white/10 shadow-2xl overflow-hidden">
-                    <div className="p-2">
+            {isOpen && createPortal(
+                <div
+                    ref={dropdownRef}
+                    dir="rtl"
+                    style={{
+                        position: "fixed",
+                        top: position.top,
+                        left: position.left,
+                        width: position.width,
+                        zIndex: 99999
+                    }}
+                    className="overflow-hidden rounded-lg border border-[#DAD2C7] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.12)]"
+                >
+                    <div className="border-b border-[#E7E0D6] bg-[#F6F3EC] p-3">
                         <input
                             type="text"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="بحث..."
-                            className="w-full rounded-lg bg-white/10 px-3 py-2 text-sm text-white placeholder-white/30 outline-none"
+                            placeholder="ابحث هنا..."
+                            className="w-full rounded-lg border border-[#DAD2C7] bg-white px-3 py-2.5 text-right text-sm font-bold text-[#1C1917] placeholder:text-[#78716C] outline-none transition focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                             autoFocus
                         />
                     </div>
-                    <ul className="max-h-48 overflow-y-auto custom-scrollbar">
-                        {filteredOptions.length > 0 ?
+
+                    <ul
+                        className="custom-scrollbar overflow-y-auto"
+                        style={{ maxHeight: position.maxHeight }}
+                    >
+                        {filteredOptions.length > 0 ? (
                             filteredOptions.map((opt) => (
                                 <li
                                     key={opt._id}
@@ -101,18 +193,30 @@ export function SearchableDropdown({
                                         setIsOpen(false)
                                         setSearch("")
                                     }}
-                                    className={`px-4 py-3 text-sm cursor-pointer transition-colors hover:bg-white/10 ${opt._id === value ? "bg-white/15 text-white" : "text-white/80"}`}>
+                                    className={`cursor-pointer border-b border-[#F0EBE3] px-4 py-3 text-right text-sm font-bold transition-colors last:border-b-0 hover:bg-[#F6F3EC] ${
+                                        opt._id === value
+                                            ? "bg-[#CDEEE5] text-[#0F766E]"
+                                            : "text-[#57534E]"
+                                    }`}
+                                >
                                     {opt.name}
                                 </li>
                             ))
-                        :   <li className="px-4 py-3 text-sm text-white/50 text-center">
+                        ) : (
+                            <li className="px-4 py-4 text-center text-sm font-bold text-[#78716C]">
                                 لا توجد نتائج
                             </li>
-                        }
+                        )}
                     </ul>
-                </div>
+                </div>,
+                document.body
             )}
-            {error && <p className="mt-1.5 text-sm text-red-400">{error}</p>}
+
+            {error && (
+                <p className="mt-2 text-sm font-bold text-red-600">
+                    {error}
+                </p>
+            )}
         </div>
     )
 }
