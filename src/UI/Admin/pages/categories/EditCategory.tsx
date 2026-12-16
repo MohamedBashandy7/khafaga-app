@@ -1,8 +1,8 @@
-
 import { useState, useEffect } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { showError, showSuccess } from "../../../../services/sweetAlert"
 import Loader from "../../shared/loading"
+import { Pencil, ArrowRight, LoaderCircle, Shapes } from "lucide-react"
 
 export function EditCategory() {
     const { id } = useParams<{ id: string }>()
@@ -108,36 +108,31 @@ export function EditCategory() {
     const nameError = errors.find((e) => e.path === "name")?.msg
 
     return (
-        <div className="min-h-full flex items-center justify-center p-4" dir="rtl">
+        <div
+            className="min-h-full flex items-center justify-center bg-[#FAF7F2] p-5"
+            dir="rtl"
+            style={{ fontFamily: "Cairo, Tahoma, sans-serif" }}
+        >
             <div className="w-full max-w-xl">
-                <div className="overflow-hidden rounded-2xl border border-white/10 bg-black/30 shadow-2xl shadow-black/50 backdrop-blur-md">
-                    <div className="flex items-center gap-3 border-b border-white/10 px-6 py-4">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/20 text-blue-400">
-                            <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="20"
-                                height="20"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                            >
-                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
-                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
-                            </svg>
-                        </span>
+                <div className="overflow-hidden rounded-2xl border border-[#DAD2C7] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                    <div className="flex items-center gap-4 border-b border-[#EAE5DC] px-6 py-5">
+                        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#CDEEE5] text-[#0F766E]">
+                            <Pencil size={24} strokeWidth={2.5} />
+                        </div>
 
                         <div>
-                            <h3 className="text-lg font-semibold text-white">تعديل التصنيف</h3>
-                            <p className="text-sm text-white/50">عدل كود واسم التصنيف</p>
+                            <h3 className="text-xl font-extrabold text-[#1C1917]">
+                                تعديل التصنيف
+                            </h3>
+                            <p className="mt-1 text-sm font-semibold text-[#78716C]">
+                                عدل كود واسم التصنيف
+                            </p>
                         </div>
                     </div>
 
                     <form onSubmit={handleSubmit} className="space-y-6 p-6">
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-white/80">
+                            <label className="mb-2 block text-base font-extrabold text-[#1C1917]">
                                 كود التصنيف
                             </label>
 
@@ -146,76 +141,70 @@ export function EditCategory() {
                                 inputMode="numeric"
                                 value={code}
                                 maxLength={12}
+                                disabled={loading}
                                 onChange={(e) => {
                                     setCode(e.target.value.replace(/[^0-9]/g, ""))
                                     if (errors.length) setErrors([])
                                 }}
                                 placeholder="أدخل كودًا من 8 إلى 12 رقمًا"
-                                className={`w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-white/30 outline-none transition-all duration-200 ${
+                                className={`w-full rounded-xl border bg-[#FAF7F2] px-4 py-3.5 text-base font-bold text-[#1C1917] outline-none transition-all placeholder:text-right placeholder:font-bold placeholder:text-[#A8A29E] disabled:opacity-60 ${
                                     codeError
-                                        ? "ring-2 ring-red-500"
-                                        : "ring-1 ring-white/10 transition-all hover:ring-white/20 focus:ring-2 focus:ring-blue-500/50"
+                                        ? "border-red-400 focus:border-red-500"
+                                        : "border-[#DAD2C7] hover:border-[#B8ADA0] focus:border-[#0F766E] focus:bg-white"
                                 }`}
                             />
 
                             {codeError && (
-                                <p className="mt-1.5 text-sm text-red-400">{codeError}</p>
+                                <p className="mt-2 text-sm font-bold text-red-600">
+                                    {codeError}
+                                </p>
                             )}
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-white/80">
+                            <label className="mb-2 block text-base font-extrabold text-[#1C1917]">
                                 اسم التصنيف
                             </label>
 
                             <input
                                 type="text"
                                 value={name}
+                                disabled={loading}
                                 onChange={(e) => {
                                     setName(e.target.value)
                                     if (errors.length) setErrors([])
                                 }}
                                 placeholder="مثال: ملابس رجالي"
-                                className={`w-full rounded-xl bg-white/5 px-4 py-3 text-white placeholder-white/30 outline-none transition-all duration-200 ${
+                                className={`w-full rounded-xl border bg-[#FAF7F2] px-4 py-3.5 text-base font-bold text-[#1C1917] outline-none transition-all placeholder:text-right placeholder:font-bold placeholder:text-[#A8A29E] disabled:opacity-60 ${
                                     nameError
-                                        ? "ring-2 ring-red-500"
-                                        : "ring-1 ring-white/10 hover:ring-white/20 focus:ring-2 focus:ring-blue-500/50"
+                                        ? "border-red-400 focus:border-red-500"
+                                        : "border-[#DAD2C7] hover:border-[#B8ADA0] focus:border-[#0F766E] focus:bg-white"
                                 }`}
                             />
 
                             {nameError && (
-                                <p className="mt-1.5 text-sm text-red-400">{nameError}</p>
+                                <p className="mt-2 text-sm font-bold text-red-600">
+                                    {nameError}
+                                </p>
                             )}
                         </div>
 
-                        <div className="flex justify-center gap-3 pt-2">
+                        <div className="flex flex-wrap justify-center gap-3 pt-2">
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="cursor-pointer rounded-xl bg-blue-500/60 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 transition-all duration-200 hover:bg-blue-500/70 disabled:cursor-not-allowed disabled:opacity-40 disabled:shadow-none"
+                                className="flex min-w-[170px] cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#0F766E] px-6 py-3.5 text-base font-extrabold text-white shadow-sm transition-all hover:bg-[#115E59] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {loading ? (
-                                    <span className="flex items-center gap-2">
-                                        <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24">
-                                            <circle
-                                                className="opacity-25"
-                                                cx="12"
-                                                cy="12"
-                                                r="10"
-                                                stroke="currentColor"
-                                                strokeWidth="4"
-                                                fill="none"
-                                            />
-                                            <path
-                                                className="opacity-75"
-                                                fill="currentColor"
-                                                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
-                                            />
-                                        </svg>
+                                    <>
+                                        <LoaderCircle size={19} className="animate-spin" />
                                         جاري التحديث...
-                                    </span>
+                                    </>
                                 ) : (
-                                    "حفظ التعديلات"
+                                    <>
+                                        <Pencil size={19} />
+                                        حفظ التعديلات
+                                    </>
                                 )}
                             </button>
 
@@ -223,8 +212,9 @@ export function EditCategory() {
                                 type="button"
                                 onClick={() => navigate(-1)}
                                 disabled={loading}
-                                className="cursor-pointer rounded-xl bg-white/10 px-6 py-3 text-sm font-semibold text-white/80 transition-all duration-200 hover:bg-white/20 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-[#DAD2C7] bg-[#F6F3EC] px-6 py-3.5 text-base font-extrabold text-[#57534E] transition-all hover:bg-[#EDE8DF] disabled:cursor-not-allowed disabled:opacity-50"
                             >
+                                <ArrowRight size={19} />
                                 العودة
                             </button>
                         </div>
