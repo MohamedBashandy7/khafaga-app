@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react"
+import { useEffect, useState, useRef } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import DatePicker, { registerLocale } from "react-datepicker"
 import { format, parseISO } from "date-fns"
@@ -25,6 +25,7 @@ interface InvoiceFormItem {
 export function EditInvoicePurchase() {
     const { id } = useParams<{ id: string }>()
     const navigate = useNavigate()
+
     const [invoiceNo, setInvoiceNo] = useState("")
     const [invoiceDate, setInvoiceDate] = useState("")
     const [items, setItems] = useState<InvoiceFormItem[]>([])
@@ -32,6 +33,9 @@ export function EditInvoicePurchase() {
     const [errors, setErrors] = useState<FieldError[]>([])
     const [loading, setLoading] = useState(false)
     const [dataLoading, setDataLoading] = useState(true)
+    const [focusCategoryIndex, setFocusCategoryIndex] = useState<number | null>(null)
+
+    const addItemButtonRef = useRef<HTMLButtonElement>(null)
 
     useEffect(() => {
         ;(async () => {
@@ -84,6 +88,16 @@ export function EditInvoicePurchase() {
         })()
     }, [id, navigate])
 
+    useEffect(() => {
+        if (dataLoading) return
+
+        const frame = requestAnimationFrame(() => {
+            addItemButtonRef.current?.focus()
+        })
+
+        return () => cancelAnimationFrame(frame)
+    }, [dataLoading])
+
     const addItem = () => {
         setItems(prev => [
             ...prev,
@@ -93,6 +107,22 @@ export function EditInvoicePurchase() {
                 price: ""
             }
         ])
+        setErrors([])
+    }
+
+    const addItemAndFocus = () => {
+        const newIndex = items.length
+
+        setItems(prev => [
+            ...prev,
+            {
+                categoryCode: "",
+                quantity: "",
+                price: ""
+            }
+        ])
+
+        setFocusCategoryIndex(newIndex)
         setErrors([])
     }
 
@@ -460,6 +490,7 @@ export function EditInvoicePurchase() {
                                                                 }
                                                                 placeholder="ابحث بالكود أو الاسم واختر التصنيف"
                                                                 error={categoryError}
+                                                                autoFocus={focusCategoryIndex === index}
                                                             />
                                                         </td>
 
@@ -512,6 +543,7 @@ export function EditInvoicePurchase() {
                                                         <td className="px-3 py-4">
                                                             <button
                                                                 type="button"
+                                                                tabIndex={-1}
                                                                 onClick={() => removeItem(index)}
                                                                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600 transition hover:bg-red-100"
                                                             >
@@ -540,9 +572,16 @@ export function EditInvoicePurchase() {
                             </div>
 
                             <button
+                                ref={addItemButtonRef}
                                 type="button"
                                 onClick={addItem}
-                                className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#0F766E]/30 bg-[#CDEEE5]/50 px-4 py-2.5 text-sm font-extrabold text-[#0F766E] transition hover:bg-[#CDEEE5]"
+                                onKeyDown={event => {
+                                    if (event.key === "Tab" && !event.shiftKey) {
+                                        event.preventDefault()
+                                        addItemAndFocus()
+                                    }
+                                }}
+                                className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#0F766E]/30 bg-[#CDEEE5]/50 px-4 py-2.5 text-sm font-extrabold text-[#0F766E] transition hover:bg-[#CDEEE5] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20"
                             >
                                 <span className="text-lg">+</span>
                                 إضافة تصنيف

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import DatePicker, { registerLocale } from "react-datepicker"
 import { format, parseISO } from "date-fns"
@@ -24,6 +24,8 @@ interface InvoiceFormItem {
 
 export function AddInvoicePurchase() {
     const navigate = useNavigate()
+    const invoiceNoRef = useRef<HTMLInputElement>(null)
+
     const [invoiceNo, setInvoiceNo] = useState("")
     const [invoiceDate, setInvoiceDate] = useState("")
     const [items, setItems] = useState<InvoiceFormItem[]>([])
@@ -31,6 +33,7 @@ export function AddInvoicePurchase() {
     const [errors, setErrors] = useState<FieldError[]>([])
     const [loading, setLoading] = useState(false)
     const [dataLoading, setDataLoading] = useState(true)
+    const [focusCategoryIndex, setFocusCategoryIndex] = useState<number | null>(null)
 
     useEffect(() => {
         ;(async () => {
@@ -55,6 +58,12 @@ export function AddInvoicePurchase() {
         })()
     }, [])
 
+    useEffect(() => {
+        if (!dataLoading) {
+            invoiceNoRef.current?.focus()
+        }
+    }, [dataLoading])
+
     const addItem = () => {
         setItems(prev => [
             ...prev,
@@ -64,6 +73,22 @@ export function AddInvoicePurchase() {
                 price: ""
             }
         ])
+        setErrors([])
+    }
+
+    const addItemAndFocus = () => {
+        const newIndex = items.length
+
+        setItems(prev => [
+            ...prev,
+            {
+                categoryCode: "",
+                quantity: "",
+                price: ""
+            }
+        ])
+
+        setFocusCategoryIndex(newIndex)
         setErrors([])
     }
 
@@ -318,6 +343,7 @@ export function AddInvoicePurchase() {
                                     رقم الفاتورة
                                 </label>
                                 <input
+                                    ref={invoiceNoRef}
                                     type="text"
                                     value={invoiceNo}
                                     onChange={event => {
@@ -416,6 +442,7 @@ export function AddInvoicePurchase() {
                                                                 }
                                                                 placeholder="ابحث بالكود أو الاسم واختر التصنيف"
                                                                 error={categoryError}
+                                                                autoFocus={focusCategoryIndex === index}
                                                             />
                                                         </td>
 
@@ -468,6 +495,7 @@ export function AddInvoicePurchase() {
                                                         <td className="px-4 py-3">
                                                             <button
                                                                 type="button"
+                                                                tabIndex={-1}
                                                                 onClick={() => removeItem(index)}
                                                                 className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600 transition hover:bg-red-100"
                                                             >
@@ -496,6 +524,12 @@ export function AddInvoicePurchase() {
                             <button
                                 type="button"
                                 onClick={addItem}
+                                onKeyDown={event => {
+                                    if (event.key === "Tab" && !event.shiftKey) {
+                                        event.preventDefault()
+                                        addItemAndFocus()
+                                    }
+                                }}
                                 className="mt-4 inline-flex items-center gap-2 rounded-lg bg-[#CDEEE5] px-4 py-2.5 text-sm font-extrabold text-[#0F766E] transition hover:bg-[#B8E5D9]"
                             >
                                 <span className="text-lg">+</span>

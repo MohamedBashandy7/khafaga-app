@@ -9,6 +9,7 @@ interface SearchableDropdownProps {
     placeholder?: string
     error?: string
     disabled?: boolean
+    autoFocus?: boolean
 }
 
 export function SearchableDropdown({
@@ -17,10 +18,12 @@ export function SearchableDropdown({
     onChange,
     placeholder = "اختر...",
     error,
-    disabled
+    disabled,
+    autoFocus = false
 }: SearchableDropdownProps) {
     const [isOpen, setIsOpen] = useState(false)
     const [search, setSearch] = useState("")
+    const [highlightedIndex, setHighlightedIndex] = useState(0)
     const [position, setPosition] = useState({
         top: 0,
         left: 0,
@@ -31,10 +34,12 @@ export function SearchableDropdown({
     const containerRef = useRef<HTMLDivElement>(null)
     const buttonRef = useRef<HTMLButtonElement>(null)
     const dropdownRef = useRef<HTMLDivElement>(null)
+    const searchRef = useRef<HTMLInputElement>(null)
+    const optionRefs = useRef<(HTMLLIElement | null)[]>([])
 
-    const selectedOption = options.find((opt) => opt._id === value)
+    const selectedOption = options.find(opt => opt._id === value)
 
-    const filteredOptions = options.filter((opt) =>
+    const filteredOptions = options.filter(opt =>
         opt.name.toLowerCase().includes(search.toLowerCase())
     )
 
@@ -61,6 +66,37 @@ export function SearchableDropdown({
         })
     }, [])
 
+    const closeDropdown = useCallback(() => {
+        setIsOpen(false)
+        setSearch("")
+        setHighlightedIndex(0)
+    }, [])
+
+    const selectOption = useCallback((index: number, focusButton = false) => {
+        const option = filteredOptions[index]
+
+        if (!option) return
+
+        onChange(option._id)
+        closeDropdown()
+
+        if (focusButton) {
+            requestAnimationFrame(() => {
+                buttonRef.current?.focus()
+            })
+        }
+    }, [filteredOptions, onChange, closeDropdown])
+
+    useEffect(() => {
+        if (!autoFocus) return
+
+        const frame = requestAnimationFrame(() => {
+            setIsOpen(true)
+        })
+
+        return () => cancelAnimationFrame(frame)
+    }, [autoFocus])
+
     useEffect(() => {
         if (!isOpen) return
 
@@ -79,6 +115,23 @@ export function SearchableDropdown({
     }, [isOpen, updatePosition])
 
     useEffect(() => {
+        if (!isOpen) return
+
+        setHighlightedIndex(0)
+        optionRefs.current = []
+
+        requestAnimationFrame(() => {
+            searchRef.current?.focus()
+        })
+    }, [isOpen, search])
+
+    useEffect(() => {
+        optionRefs.current[highlightedIndex]?.scrollIntoView({
+            block: "nearest"
+        })
+    }, [highlightedIndex])
+
+    useEffect(() => {
         function handleClickOutside(e: MouseEvent) {
             const target = e.target as Node
 
@@ -89,8 +142,7 @@ export function SearchableDropdown({
                 return
             }
 
-            setIsOpen(false)
-            setSearch("")
+            closeDropdown()
         }
 
         document.addEventListener("mousedown", handleClickOutside)
@@ -98,7 +150,39 @@ export function SearchableDropdown({
         return () => {
             document.removeEventListener("mousedown", handleClickOutside)
         }
-    }, [])
+    }, [closeDropdown])
+
+    const handleSearchKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+        if (e.key === "ArrowDown") {
+            e.preventDefault()
+
+            if (filteredOptions.length === 0) return
+
+            setHighlightedIndex(prev =>
+                Math.min(prev + 1, filteredOptions.length - 1)
+            )
+        }
+
+        if (e.key === "ArrowUp") {
+            e.preventDefault()
+
+            if (filteredOptions.length === 0) return
+
+            setHighlightedIndex(prev => Math.max(prev - 1, 0))
+        }
+
+        if (e.key === "Enter") {
+            e.preventDefault()
+            e.stopPropagation()
+            selectOption(highlightedIndex, true)
+        }
+
+        if (e.key === "Escape") {
+            e.preventDefault()
+            closeDropdown()
+            buttonRef.current?.focus()
+        }
+    }
 
     return (
         <div ref={containerRef} className="relative w-full" dir="rtl">
@@ -127,8 +211,7 @@ export function SearchableDropdown({
                     if (!isOpen) {
                         setIsOpen(true)
                     } else {
-                        setIsOpen(false)
-                        setSearch("")
+                        closeDropdown()
                     }
                 }}
                 className={`w-full min-h-[46px] rounded-lg border bg-[#FAF7F2] px-4 py-3 text-right text-base font-bold text-[#1C1917] outline-none transition-all duration-200 flex items-center justify-between gap-3 hover:border-[#B8ADA0] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15 ${
@@ -171,12 +254,16 @@ export function SearchableDropdown({
                 >
                     <div className="border-b border-[#E7E0D6] bg-[#F6F3EC] p-3">
                         <input
+                            ref={searchRef}
                             type="text"
                             value={search}
-                            onChange={(e) => setSearch(e.target.value)}
+                            onChange={e => {
+                                setSearch(e.target.value)
+                                setHighlightedIndex(0)
+                            }}
+                            onKeyDown={handleSearchKeyDown}
                             placeholder="ابحث هنا..."
                             className="w-full rounded-lg border border-[#DAD2C7] bg-white px-3 py-2.5 text-right text-sm font-bold text-[#1C1917] placeholder:text-[#78716C] outline-none transition focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
-                            autoFocus
                         />
                     </div>
 
@@ -185,18 +272,18 @@ export function SearchableDropdown({
                         style={{ maxHeight: position.maxHeight }}
                     >
                         {filteredOptions.length > 0 ? (
-                            filteredOptions.map((opt) => (
+                            filteredOptions.map((opt, index) => (
                                 <li
                                     key={opt._id}
-                                    onClick={() => {
-                                        onChange(opt._id)
-                                        setIsOpen(false)
-                                        setSearch("")
+                                    ref={element => {
+                                        optionRefs.current[index] = element
                                     }}
-                                    className={`cursor-pointer border-b border-[#F0EBE3] px-4 py-3 text-right text-sm font-bold transition-colors last:border-b-0 hover:bg-[#F6F3EC] ${
-                                        opt._id === value
+                                    onMouseEnter={() => setHighlightedIndex(index)}
+                                    onClick={() => selectOption(index, true)}
+                                    className={`cursor-pointer border-b border-[#F0EBE3] px-4 py-3 text-right text-sm font-bold transition-colors last:border-b-0 ${
+                                        highlightedIndex === index
                                             ? "bg-[#CDEEE5] text-[#0F766E]"
-                                            : "text-[#57534E]"
+                                            : "text-[#57534E] hover:bg-[#F6F3EC]"
                                     }`}
                                 >
                                     {opt.name}

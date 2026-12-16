@@ -1,8 +1,9 @@
+
 import { useInvoicesPurchase } from "../../../Hooks/useInvoicesPurchase"
 import Loader from "../../../shared/loading"
 import NoData from "../../../shared/nodata"
 import Pagination from "../../../shared/Pagination"
-import { useEffect, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useNavigate, Link } from "react-router-dom"
 import {
     confirmDelete,
@@ -49,6 +50,9 @@ export function GetAllInvoicesPurchase() {
 
     const navigate = useNavigate()
 
+    const searchRef = useRef<HTMLInputElement>(null)
+    const addButtonRef = useRef<HTMLButtonElement>(null)
+
     const [deletingId, setDeletingId] = useState<string | null>(null)
     const [invoiceNo, setInvoiceNo] = useState("")
     const [invoiceDate, setInvoiceDate] = useState("")
@@ -82,6 +86,40 @@ export function GetAllInvoicesPurchase() {
         "الجمعة",
         "السبت"
     ]
+
+    useEffect(() => {
+        const focusSearch = () => {
+            const input = searchRef.current
+
+            if (!input) return
+
+            input.focus()
+            input.setSelectionRange(input.value.length, input.value.length)
+        }
+
+        focusSearch()
+
+        const observer = new MutationObserver(() => {
+            const input = searchRef.current
+
+            if (!input) return
+
+            const alertOpen = document.querySelector(".swal2-container")
+
+            if (!alertOpen && document.activeElement !== input) {
+                focusSearch()
+            }
+        })
+
+        observer.observe(document.body, {
+            childList: true,
+            subtree: true
+        })
+
+        return () => {
+            observer.disconnect()
+        }
+    }, [])
 
     useEffect(() => {
         fetchInvoices(
@@ -119,6 +157,10 @@ export function GetAllInvoicesPurchase() {
         setSortOrder("newest")
         setCurrentPage(1)
         setCalendarOpen(false)
+
+        requestAnimationFrame(() => {
+            searchRef.current?.focus()
+        })
     }
 
     const handlePageChange = (page: number) => {
@@ -142,7 +184,7 @@ export function GetAllInvoicesPurchase() {
             const result = await window.electron.invoicesPurchase.delete(id)
 
             if (result.success) {
-                showSuccess("تم حذف الفاتورة بنجاح")
+                await showSuccess("تم حذف الفاتورة بنجاح")
 
                 await fetchInvoices(
                     currentPage,
@@ -179,6 +221,7 @@ export function GetAllInvoicesPurchase() {
                 </div>
 
                 <button
+                    ref={addButtonRef}
                     onClick={() => navigate("/invoices/purchase/add")}
                     className="flex cursor-pointer items-center gap-2 rounded-lg bg-[#0F766E] px-5 py-3 text-sm font-extrabold text-white shadow-sm transition-all hover:bg-[#115E59] active:scale-[0.98]"
                 >
@@ -205,11 +248,18 @@ export function GetAllInvoicesPurchase() {
                         </label>
 
                         <input
+                            ref={searchRef}
                             type="text"
                             value={invoiceNo}
                             onChange={event => {
                                 setInvoiceNo(event.target.value)
                                 setCurrentPage(1)
+                            }}
+                            onKeyDown={event => {
+                                if (event.key === "Tab" && !event.shiftKey) {
+                                    event.preventDefault()
+                                    addButtonRef.current?.focus()
+                                }
                             }}
                             placeholder="ابحث برقم الفاتورة..."
                             className="w-full rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] px-4 py-3 text-base font-bold text-[#1C1917] outline-none transition-colors placeholder:font-semibold placeholder:text-[#A8A29E] focus:border-[#0F766E] focus:bg-white"
