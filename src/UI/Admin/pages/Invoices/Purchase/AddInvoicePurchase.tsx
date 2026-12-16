@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import DatePicker, { registerLocale } from "react-datepicker"
@@ -425,6 +426,7 @@ export function AddInvoicePurchase() {
                                                                 onChange={event =>
                                                                     updateItemField(index, "quantity", event.target.value)
                                                                 }
+                                                                onWheel={event => event.currentTarget.blur()}
                                                                 min="1"
                                                                 step="1"
                                                                 inputMode="numeric"
@@ -445,6 +447,7 @@ export function AddInvoicePurchase() {
                                                                 onChange={event =>
                                                                     updateItemField(index, "price", event.target.value)
                                                                 }
+                                                                onWheel={event => event.currentTarget.blur()}
                                                                 min="0"
                                                                 step="any"
                                                                 inputMode="decimal"

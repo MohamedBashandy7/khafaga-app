@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import DatePicker, { registerLocale } from "react-datepicker"
@@ -70,7 +71,7 @@ export function EditInvoicePurchase() {
                 setItems(
                     invoice.items.map(item => ({
                         categoryCode: item.categoryCode,
-                        quantity: item.quantity === null ? "unknown" : String(item.quantity),
+                        quantity: item.quantity === null ? "" : String(item.quantity),
                         price: String(item.price)
                     }))
                 )
@@ -118,12 +119,10 @@ export function EditInvoicePurchase() {
         setErrors([])
     }
 
-    const total = items.some(item => item.quantity === "unknown")
-        ? null
-        : items.reduce(
-              (sum, item) => sum + Number(item.quantity) * (Number(item.price) || 0),
-              0
-          )
+    const total = items.reduce(
+        (sum, item) => sum + (Number(item.quantity) || 0) * (Number(item.price) || 0),
+        0
+    )
 
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault()
@@ -174,10 +173,9 @@ export function EditInvoicePurchase() {
                 }
 
                 if (
-                    item.quantity !== "unknown" &&
-                    (item.quantity.trim() === "" ||
-                        !Number.isFinite(quantity) ||
-                        quantity <= 0)
+                    item.quantity.trim() === "" ||
+                    !Number.isFinite(quantity) ||
+                    quantity <= 0
                 ) {
                     newErrors.push({
                         type: "field",
@@ -220,7 +218,7 @@ export function EditInvoicePurchase() {
         try {
             const submitItems: InvoicePurchaseSubmitItem[] = items.map(item => ({
                 categoryCode: item.categoryCode,
-                quantity: item.quantity === "unknown" ? null : Number(item.quantity),
+                quantity: Number(item.quantity),
                 price: Number(item.price)
             }))
 
@@ -255,18 +253,15 @@ export function EditInvoicePurchase() {
     const itemsError = errors.find(error => error.path === "items")?.msg
 
     return (
-        <div
-            className="min-h-full flex items-center justify-center p-4"
-            dir="rtl"
-        >
-            <div className="w-full max-w-4xl">
-                <div className="overflow-hidden rounded-2xl bg-black/30 backdrop-blur-md border border-white/10 shadow-2xl shadow-black/50">
-                    <div className="border-b border-white/10 px-6 py-4 flex items-center gap-3">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-500/20 text-blue-400">
+        <div className="min-h-full bg-[#FAF7F2] p-4 md:p-6" dir="rtl">
+            <div className="mx-auto w-full max-w-5xl">
+                <div className="overflow-visible rounded-xl border border-[#DAD2C7] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.08)]">
+                    <div className="flex items-center gap-4 border-b border-[#E7E0D6] bg-[#F6F3EC] px-6 py-5">
+                        <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#CDEEE5] text-[#0F766E]">
                             <svg
                                 xmlns="http://www.w3.org/2000/svg"
-                                width="20"
-                                height="20"
+                                width="23"
+                                height="23"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -279,55 +274,60 @@ export function EditInvoicePurchase() {
                             </svg>
                         </span>
                         <div>
-                            <h3 className="text-lg font-semibold text-white">
+                            <h3 className="text-xl font-extrabold text-[#1C1917]">
                                 تعديل فاتورة شراء
                             </h3>
-                            <p className="text-sm text-white/50">
-                                تعديل بيانات الفاتورة
+                            <p className="mt-1 text-sm font-semibold text-[#78716C]">
+                                تعديل بيانات الفاتورة والتصنيفات
                             </p>
                         </div>
                     </div>
 
-                    <form onSubmit={handleSubmit} className="p-6 space-y-6">
+                    <form onSubmit={handleSubmit} className="space-y-7 p-5 md:p-7">
                         <style>{`
                             .purchase-datepicker-popper {
                                 z-index: 9999 !important;
                                 direction: rtl;
                             }
                             .purchase-datepicker-calendar {
-                                background: #090f1c !important;
-                                border: 1px solid rgba(255, 255, 255, 0.15) !important;
+                                background: #FFFFFF !important;
+                                border: 1px solid #DAD2C7 !important;
                                 border-radius: 12px !important;
-                                color: #ffffff !important;
-                                font-family: inherit;
+                                color: #1C1917 !important;
+                                font-family: Cairo, sans-serif;
                                 direction: rtl;
                                 overflow: hidden;
+                                box-shadow: 0 8px 24px rgba(0,0,0,0.12);
                             }
                             .purchase-datepicker-calendar .react-datepicker__header {
-                                background: #111827 !important;
-                                border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+                                background: #F6F3EC !important;
+                                border-bottom: 1px solid #E7E0D6 !important;
                             }
                             .purchase-datepicker-calendar .react-datepicker__current-month,
-                            .purchase-datepicker-calendar .react-datepicker__day-name,
+                            .purchase-datepicker-calendar .react-datepicker__day-name {
+                                color: #1C1917 !important;
+                                font-weight: 800;
+                            }
                             .purchase-datepicker-calendar .react-datepicker__day,
                             .purchase-datepicker-calendar .react-datepicker__time-name {
-                                color: #ffffff !important;
+                                color: #57534E !important;
+                                font-weight: 600;
                             }
                             .purchase-datepicker-calendar .react-datepicker__day:hover {
-                                background: #374151 !important;
+                                background: #F6F3EC !important;
                                 border-radius: 7px;
                             }
                             .purchase-datepicker-calendar .react-datepicker__day--selected,
                             .purchase-datepicker-calendar .react-datepicker__day--keyboard-selected {
-                                background: #blue-600 !important;
-                                color: #ffffff !important;
+                                background: #0F766E !important;
+                                color: #FFFFFF !important;
                                 border-radius: 7px;
                             }
                             .purchase-datepicker-calendar .react-datepicker__day--outside-month {
-                                color: #64748b !important;
+                                color: #A8A29E !important;
                             }
                             .purchase-datepicker-calendar .react-datepicker__navigation-icon::before {
-                                border-color: #ffffff !important;
+                                border-color: #57534E !important;
                             }
                             .purchase-datepicker-calendar .react-datepicker__triangle {
                                 display: none;
@@ -335,10 +335,14 @@ export function EditInvoicePurchase() {
                             .purchase-datepicker-calendar .react-datepicker__month-container {
                                 float: none;
                             }
+                            .purchase-datepicker-popper .react-datepicker__close-icon::after {
+                                background: #0F766E;
+                            }
                         `}</style>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-white/80">
+                                <label className="mb-2 block text-base font-extrabold text-[#1C1917]">
                                     رقم الفاتورة
                                 </label>
                                 <input
@@ -348,18 +352,18 @@ export function EditInvoicePurchase() {
                                         setInvoiceNo(event.target.value)
                                         setErrors([])
                                     }}
-                                    className="w-full rounded-xl bg-white/5 px-4 py-3 text-white outline-none ring-1 ring-white/10 focus:ring-2 focus:ring-blue-500/50"
+                                    className="w-full rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] px-4 py-3.5 text-base font-bold text-[#1C1917] outline-none transition placeholder:text-[#78716C] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                                     required
                                 />
                                 {invoiceNoError && (
-                                    <p className="mt-1 text-sm text-red-400">
+                                    <p className="mt-2 text-sm font-bold text-red-600">
                                         {invoiceNoError}
                                     </p>
                                 )}
                             </div>
 
                             <div>
-                                <label className="mb-2 block text-sm font-medium text-white/80">
+                                <label className="mb-2 block text-base font-extrabold text-[#1C1917]">
                                     تاريخ الفاتورة
                                 </label>
                                 <DatePicker
@@ -378,11 +382,11 @@ export function EditInvoicePurchase() {
                                     wrapperClassName="w-full"
                                     portalId="purchase-datepicker-portal"
                                     showPopperArrow={false}
-                                    className="w-full rounded-xl bg-white/5 px-4 py-3 text-white outline-none ring-1 ring-white/10 focus:ring-2 ring-blue-500/50"
+                                    className="w-full rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] px-4 py-3.5 text-right text-base font-bold text-[#1C1917] outline-none transition placeholder:text-[#78716C] focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
                                     required
                                 />
                                 {invoiceDateError && (
-                                    <p className="mt-1 text-sm text-red-400">
+                                    <p className="mt-2 text-sm font-bold text-red-600">
                                         {invoiceDateError}
                                     </p>
                                 )}
@@ -390,200 +394,180 @@ export function EditInvoicePurchase() {
                         </div>
 
                         <div>
-                            <label className="mb-2 block text-sm font-medium text-white/80">
-                                التصنيفات
-                            </label>
+                            <div className="mb-3 flex items-center justify-between">
+                                <label className="text-base font-extrabold text-[#1C1917]">
+                                    التصنيفات
+                                </label>
+                                <span className="rounded-md bg-[#F6F3EC] px-3 py-1 text-sm font-bold text-[#78716C]">
+                                    {items.length} أصناف
+                                </span>
+                            </div>
 
                             {itemsError && (
-                                <p className="mb-2 text-sm text-red-400">
+                                <p className="mb-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600">
                                     {itemsError}
                                 </p>
                             )}
 
-                            <div className="overflow-visible rounded-lg border border-white/10">
-                                <table className="w-full text-center text-white">
-                                    <thead className="bg-white/10">
-                                        <tr>
-                                            <th className="px-4 py-3 text-sm font-bold">
-                                                التصنيف
-                                            </th>
-                                            <th className="px-4 py-3 text-sm font-bold">
-                                                الكمية
-                                            </th>
-                                            <th className="px-4 py-3 text-sm font-bold">
-                                                السعر
-                                            </th>
-                                            <th className="px-4 py-3 text-sm font-bold">
-                                                الإجمالي
-                                            </th>
-                                            <th className="px-4 py-3 text-sm font-bold"></th>
-                                        </tr>
-                                    </thead>
+                            <div className="overflow-visible rounded-lg border border-[#DAD2C7]">
+                                <div className="overflow-x-auto">
+                                    <table className="w-full min-w-[750px] text-center">
+                                        <thead className="bg-[#F6F3EC]">
+                                            <tr>
+                                                <th className="px-4 py-4 text-sm font-extrabold text-[#1C1917]">
+                                                    التصنيف
+                                                </th>
+                                                <th className="px-4 py-4 text-sm font-extrabold text-[#1C1917]">
+                                                    الكمية
+                                                </th>
+                                                <th className="px-4 py-4 text-sm font-extrabold text-[#1C1917]">
+                                                    السعر
+                                                </th>
+                                                <th className="px-4 py-4 text-sm font-extrabold text-[#1C1917]">
+                                                    الإجمالي
+                                                </th>
+                                                <th className="px-4 py-4 text-sm font-extrabold text-[#1C1917]">
+                                                    حذف
+                                                </th>
+                                            </tr>
+                                        </thead>
 
-                                    <tbody className="divide-y divide-white/10">
-                                        {items.map((item, index) => {
-                                            const categoryError = errors.find(
-                                                error =>
-                                                    error.path === `items[${index}].categoryCode`
-                                            )?.msg
-                                            const quantityError = errors.find(
-                                                error =>
-                                                    error.path === `items[${index}].quantity`
-                                            )?.msg
-                                            const priceError = errors.find(
-                                                error =>
-                                                    error.path === `items[${index}].price`
-                                            )?.msg
+                                        <tbody className="divide-y divide-[#E7E0D6]">
+                                            {items.map((item, index) => {
+                                                const categoryError = errors.find(
+                                                    error => error.path === `items[${index}].categoryCode`
+                                                )?.msg
 
-                                            return (
-                                                <tr
-                                                    key={index}
-                                                    className="hover:bg-white/5 transition-colors"
-                                                >
-                                                    <td className="px-4 py-3 overflow-visible relative">
-                                                        <SearchableDropdown
-                                                            options={categories}
-                                                            value={item.categoryCode}
-                                                            onChange={value =>
-                                                                updateItemField(
-                                                                    index,
-                                                                    "categoryCode",
-                                                                    value
-                                                                )
-                                                            }
-                                                            placeholder="ابحث بالكود أو الاسم واختر التصنيف"
-                                                            error={categoryError}
-                                                        />
-                                                    </td>
+                                                const quantityError = errors.find(
+                                                    error => error.path === `items[${index}].quantity`
+                                                )?.msg
 
-                                                    <td className="px-4 py-3">
-                                                        <select
-                                                            value={item.quantity === "unknown" ? "unknown" : "number"}
-                                                            onChange={event =>
-                                                                updateItemField(
-                                                                    index,
-                                                                    "quantity",
-                                                                    event.target.value === "unknown" ? "unknown" : ""
-                                                                )
-                                                            }
-                                                            className="mb-2 w-full rounded-xl bg-white/5 px-3 py-2 text-center text-white outline-none ring-1 ring-white/10 focus:ring-2 focus:ring-green-500/50"
-                                                        >
-                                                            <option value="number" className="bg-slate-900">رقم</option>
-                                                            <option value="unknown" className="bg-slate-900">غير معروف</option>
-                                                        </select>
-                                                        {item.quantity !== "unknown" && <input
-                                                            type="number"
-                                                            value={item.quantity}
-                                                            onChange={event =>
-                                                                updateItemField(
-                                                                    index,
-                                                                    "quantity",
-                                                                    event.target.value
-                                                                )
-                                                            }
-                                                            min="1"
-                                                            step="1"
-                                                            inputMode="numeric"
-                                                            className="w-full rounded-xl bg-white/5 px-3 py-2 text-center text-white outline-none ring-1 ring-white/10 focus:ring-2 focus:ring-blue-500/50"
-                                                        />}
-                                                        {quantityError && (
-                                                            <p className="mt-1 text-xs text-red-400">
-                                                                {quantityError}
-                                                            </p>
-                                                        )}
-                                                    </td>
+                                                const priceError = errors.find(
+                                                    error => error.path === `items[${index}].price`
+                                                )?.msg
 
-                                                    <td className="px-4 py-3">
-                                                        <input
-                                                            type="number"
-                                                            value={item.price}
-                                                            onChange={event =>
-                                                                updateItemField(
-                                                                    index,
-                                                                    "price",
-                                                                    event.target.value
-                                                                )
-                                                            }
-                                                            min="0"
-                                                            step="any"
-                                                            inputMode="decimal"
-                                                            className="w-full rounded-xl bg-white/5 px-3 py-2 text-center text-white outline-none ring-1 ring-white/10 focus:ring-2 focus:ring-blue-500/50"
-                                                        />
-                                                        {priceError && (
-                                                            <p className="mt-1 text-xs text-red-400">
-                                                                {priceError}
-                                                            </p>
-                                                        )}
-                                                    </td>
+                                                return (
+                                                    <tr
+                                                        key={index}
+                                                        className="transition-colors hover:bg-[#FAF7F2]"
+                                                    >
+                                                        <td className="relative overflow-visible px-3 py-4">
+                                                            <SearchableDropdown
+                                                                options={categories}
+                                                                value={item.categoryCode}
+                                                                onChange={value =>
+                                                                    updateItemField(index, "categoryCode", value)
+                                                                }
+                                                                placeholder="ابحث بالكود أو الاسم واختر التصنيف"
+                                                                error={categoryError}
+                                                            />
+                                                        </td>
 
-                                                    <td className="px-4 py-3 text-sm">
-                                                        {item.quantity === "unknown"
-                                                            ? "غير معروف"
-                                                            : (Number(item.quantity) * (Number(item.price) || 0)).toFixed(2)}
-                                                    </td>
+                                                        <td className="px-3 py-4">
+                                                            <input
+                                                                type="number"
+                                                                value={item.quantity}
+                                                                onChange={event =>
+                                                                    updateItemField(index, "quantity", event.target.value)
+                                                                }
+                                                                onWheel={event => event.currentTarget.blur()}
+                                                                min="1"
+                                                                step="1"
+                                                                inputMode="numeric"
+                                                                placeholder="الكمية"
+                                                                className="w-full rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] px-3 py-2.5 text-center text-sm font-bold text-[#1C1917] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
+                                                            />
+                                                            {quantityError && (
+                                                                <p className="mt-2 text-xs font-bold text-red-600">
+                                                                    {quantityError}
+                                                                </p>
+                                                            )}
+                                                        </td>
 
-                                                    <td className="px-4 py-3">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() => removeItem(index)}
-                                                            className="text-red-400 hover:text-red-300"
-                                                        >
-                                                            <svg
-                                                                xmlns="http://www.w3.org/2000/svg"
-                                                                width="18"
-                                                                height="18"
-                                                                viewBox="0 0 24 24"
-                                                                fill="none"
-                                                                stroke="currentColor"
-                                                                strokeWidth="2"
+                                                        <td className="px-3 py-4">
+                                                            <input
+                                                                type="number"
+                                                                value={item.price}
+                                                                onChange={event =>
+                                                                    updateItemField(index, "price", event.target.value)
+                                                                }
+                                                                onWheel={event => event.currentTarget.blur()}
+                                                                min="0"
+                                                                step="any"
+                                                                inputMode="decimal"
+                                                                placeholder="السعر"
+                                                                className="w-full rounded-lg border border-[#DAD2C7] bg-[#FAF7F2] px-3 py-2.5 text-center text-sm font-bold text-[#1C1917] outline-none focus:border-[#0F766E] focus:ring-2 focus:ring-[#0F766E]/15"
+                                                            />
+                                                            {priceError && (
+                                                                <p className="mt-2 text-xs font-bold text-red-600">
+                                                                    {priceError}
+                                                                </p>
+                                                            )}
+                                                        </td>
+
+                                                        <td className="px-3 py-4 text-sm font-extrabold text-[#0F766E]">
+                                                            {((Number(item.quantity) || 0) * (Number(item.price) || 0)).toFixed(2)}
+                                                        </td>
+
+                                                        <td className="px-3 py-4">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() => removeItem(index)}
+                                                                className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-red-50 text-red-600 transition hover:bg-red-100"
                                                             >
-                                                                <line
-                                                                    x1="18"
-                                                                    y1="6"
-                                                                    x2="6"
-                                                                    y2="18"
-                                                                />
-                                                                <line
-                                                                    x1="6"
-                                                                    y1="6"
-                                                                    x2="18"
-                                                                    y2="18"
-                                                                />
-                                                            </svg>
-                                                        </button>
-                                                    </td>
-                                                </tr>
-                                            )
-                                        })}
-                                    </tbody>
-                                </table>
+                                                                <svg
+                                                                    xmlns="http://www.w3.org/2000/svg"
+                                                                    width="18"
+                                                                    height="18"
+                                                                    viewBox="0 0 24 24"
+                                                                    fill="none"
+                                                                    stroke="currentColor"
+                                                                    strokeWidth="2"
+                                                                    strokeLinecap="round"
+                                                                    strokeLinejoin="round"
+                                                                >
+                                                                    <line x1="18" y1="6" x2="6" y2="18" />
+                                                                    <line x1="6" y1="6" x2="18" y2="18" />
+                                                                </svg>
+                                                            </button>
+                                                        </td>
+                                                    </tr>
+                                                )
+                                            })}
+                                        </tbody>
+                                    </table>
+                                </div>
                             </div>
 
                             <button
                                 type="button"
                                 onClick={addItem}
-                                className="mt-3 text-sm text-green-400 hover:text-green-300 transition-colors"
+                                className="mt-4 inline-flex items-center gap-2 rounded-lg border border-[#0F766E]/30 bg-[#CDEEE5]/50 px-4 py-2.5 text-sm font-extrabold text-[#0F766E] transition hover:bg-[#CDEEE5]"
                             >
-                                + إضافة تصنيف
+                                <span className="text-lg">+</span>
+                                إضافة تصنيف
                             </button>
                         </div>
 
-                        <div className="flex justify-end text-white bg-white/5 rounded-xl p-4">
-                            <span>
-                                إجمالي الفاتورة: <strong>{total === null ? "غير معروف" : total.toFixed(2)}</strong>
+                        <div className="flex items-center justify-between gap-4 rounded-lg border border-[#DAD2C7] bg-[#F6F3EC] p-5">
+                            <span className="text-base font-extrabold text-[#1C1917]">
+                                إجمالي الفاتورة
                             </span>
+                            <strong className="text-xl font-extrabold text-[#0F766E]">
+                                {total.toFixed(2)}
+                            </strong>
                         </div>
 
-                        <div className="flex justify-center gap-3 pt-2">
+                        <div className="flex flex-wrap justify-center gap-3 border-t border-[#E7E0D6] pt-6">
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="cursor-pointer rounded-xl bg-blue-500/60 px-6 py-3 text-sm font-semibold text-white shadow-lg shadow-blue-500/20 hover:bg-blue-500/70 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="inline-flex min-w-[170px] cursor-pointer items-center justify-center rounded-lg bg-[#0F766E] px-7 py-3.5 text-base font-extrabold text-white shadow-sm transition hover:bg-[#115E59] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {loading ? (
                                     <span className="flex items-center gap-2">
                                         <svg
-                                            className="animate-spin h-4 w-4"
+                                            className="h-5 w-5 animate-spin"
                                             viewBox="0 0 24 24"
                                         >
                                             <circle
@@ -612,7 +596,7 @@ export function EditInvoicePurchase() {
                                 type="button"
                                 onClick={() => navigate(-1)}
                                 disabled={loading}
-                                className="cursor-pointer rounded-xl bg-white/10 px-6 py-3 text-sm font-semibold text-white/80 hover:bg-white/20 transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="min-w-[130px] cursor-pointer rounded-lg border border-[#DAD2C7] bg-[#F6F3EC] px-7 py-3.5 text-base font-extrabold text-[#57534E] transition hover:bg-[#EDE8DF] disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 العودة
                             </button>
