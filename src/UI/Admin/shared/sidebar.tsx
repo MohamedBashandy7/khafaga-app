@@ -5,7 +5,8 @@ import {
     Receipt,
     Search,
     Users,
-    Monitor
+    Monitor,
+    Building2
 } from "lucide-react"
 
 export default function Sidebar() {
@@ -61,6 +62,13 @@ export default function Sidebar() {
                     to="/devices"
                     icon={<Monitor size={21} />}
                     label="الأجهزة"
+                    end
+                />
+
+                <SidebarItem
+                    to="/companies"
+                    icon={<Building2 size={21} />}
+                    label="الشركات"
                     end
                 />
             </ul>

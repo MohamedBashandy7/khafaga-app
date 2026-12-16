@@ -89,6 +89,27 @@ electron.contextBridge.exposeInMainWorld("electron", {
             ipcInvoke("devices:get", id)
     },
 
+    companies: {
+        getAllCompanies: (
+            page?: number,
+            limit?: number,
+            search?: string
+        ) =>
+            ipcInvoke("companies:getAll", {
+                page,
+                limit,
+                search
+            }),
+        createCompany: (name: string) =>
+            ipcInvoke("companies:create", { name }),
+        deleteCompany: (id: number) =>
+            ipcInvoke("companies:delete", id),
+        updateCompany: (id: number, name: string) =>
+            ipcInvoke("companies:update", id, name),
+        getCompany: (id: number) =>
+            ipcInvoke("companies:get", id)
+    },
+
     products: {
         getAllProducts: (page?: number, limit?: number) =>
             ipcInvoke("products:getAll", { page, limit }),

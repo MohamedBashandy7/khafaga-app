@@ -210,6 +210,47 @@ type GetDeviceResponse = {
     errors?: FieldError[]
 }
 
+type Company = {
+    id: number
+    name: string
+}
+
+type CompaniesResponse = {
+    success: boolean
+    data: Company[]
+    total: number
+    currentPage: number
+    totalPages: number
+    message?: string
+}
+
+type CreateCompanyResponse = {
+    success: boolean
+    data?: Company
+    message?: string
+    errors?: FieldError[]
+}
+
+type DeleteCompanyResponse = {
+    success: boolean
+    message?: string
+    data?: number
+}
+
+type UpdateCompanyResponse = {
+    success: boolean
+    data?: Company
+    message?: string
+    errors?: FieldError[]
+}
+
+type GetCompanyResponse = {
+    success: boolean
+    data?: Company
+    message?: string
+    errors?: FieldError[]
+}
+
 type Product = {
     _id: string
     name: string
@@ -552,6 +593,12 @@ type EventPayloadMapping = {
     "devices:update": UpdateDeviceResponse
     "devices:get": GetDeviceResponse
 
+    "companies:getAll": CompaniesResponse
+    "companies:create": CreateCompanyResponse
+    "companies:delete": DeleteCompanyResponse
+    "companies:update": UpdateCompanyResponse
+    "companies:get": GetCompanyResponse
+
     "products:getAll": ProductsResponse
     "products:create": CreateProductResponse
     "products:delete": DeleteProductResponse
@@ -680,6 +727,20 @@ interface Window {
                 name: string
             ): Promise<UpdateDeviceResponse>
             getDevice(id: number): Promise<GetDeviceResponse>
+        }
+        companies: {
+            getAllCompanies(
+                page?: number,
+                limit?: number,
+                search?: string
+            ): Promise<CompaniesResponse>
+            createCompany(name: string): Promise<CreateCompanyResponse>
+            deleteCompany(id: number): Promise<DeleteCompanyResponse>
+            updateCompany(
+                id: number,
+                name: string
+            ): Promise<UpdateCompanyResponse>
+            getCompany(id: number): Promise<GetCompanyResponse>
         }
         products: {
             getAllProducts(page?: number, limit?: number): Promise<ProductsResponse>
