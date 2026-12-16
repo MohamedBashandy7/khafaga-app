@@ -1,4 +1,3 @@
-
 type DashboardStats = {
     completedInvoices: number
     remainingInvoices: number
@@ -166,6 +165,47 @@ type UpdateWorkerResponse = {
 type GetWorkerResponse = {
     success: boolean
     data?: AppWorker
+    message?: string
+    errors?: FieldError[]
+}
+
+type Device = {
+    id: number
+    name: string
+}
+
+type DevicesResponse = {
+    success: boolean
+    data: Device[]
+    total: number
+    currentPage: number
+    totalPages: number
+    message?: string
+}
+
+type CreateDeviceResponse = {
+    success: boolean
+    data?: Device
+    message?: string
+    errors?: FieldError[]
+}
+
+type DeleteDeviceResponse = {
+    success: boolean
+    message?: string
+    data?: number
+}
+
+type UpdateDeviceResponse = {
+    success: boolean
+    data?: Device
+    message?: string
+    errors?: FieldError[]
+}
+
+type GetDeviceResponse = {
+    success: boolean
+    data?: Device
     message?: string
     errors?: FieldError[]
 }
@@ -506,6 +546,12 @@ type EventPayloadMapping = {
     "workers:update": UpdateWorkerResponse
     "workers:get": GetWorkerResponse
 
+    "devices:getAll": DevicesResponse
+    "devices:create": CreateDeviceResponse
+    "devices:delete": DeleteDeviceResponse
+    "devices:update": UpdateDeviceResponse
+    "devices:get": GetDeviceResponse
+
     "products:getAll": ProductsResponse
     "products:create": CreateProductResponse
     "products:delete": DeleteProductResponse
@@ -620,6 +666,20 @@ interface Window {
                 phone: string
             ): Promise<UpdateWorkerResponse>
             getWorker(id: number): Promise<GetWorkerResponse>
+        }
+        devices: {
+            getAllDevices(
+                page?: number,
+                limit?: number,
+                search?: string
+            ): Promise<DevicesResponse>
+            createDevice(name: string): Promise<CreateDeviceResponse>
+            deleteDevice(id: number): Promise<DeleteDeviceResponse>
+            updateDevice(
+                id: number,
+                name: string
+            ): Promise<UpdateDeviceResponse>
+            getDevice(id: number): Promise<GetDeviceResponse>
         }
         products: {
             getAllProducts(page?: number, limit?: number): Promise<ProductsResponse>

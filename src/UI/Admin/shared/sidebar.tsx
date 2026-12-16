@@ -4,7 +4,8 @@ import {
     Tags,
     Receipt,
     Search,
-    Users
+    Users,
+    Monitor
 } from "lucide-react"
 
 export default function Sidebar() {
@@ -53,6 +54,13 @@ export default function Sidebar() {
                     to="/workers"
                     icon={<Users size={21} />}
                     label="العمال"
+                    end
+                />
+
+                <SidebarItem
+                    to="/devices"
+                    icon={<Monitor size={21} />}
+                    label="الأجهزة"
                     end
                 />
             </ul>

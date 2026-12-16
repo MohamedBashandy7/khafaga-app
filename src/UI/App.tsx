@@ -3,7 +3,7 @@ import { HashRouter } from "react-router-dom"
 import Loader from "./Admin/shared/loading"
 import AppRouter from "./Admin/router/AppRouter"
 import AuthGate from "./Admin/router/AuthGate"
-// Providers
+
 import { LoadingProvider } from "./Admin/Providers/Loading/LoadingProvider"
 import AuthProvider from "./Admin/Providers/Auth/AuthProvider"
 import CategoriesProvider from "./Admin/Providers/Categories/CategoriesProvider"
@@ -15,6 +15,7 @@ import AttendanceReportProvider from "./Admin/Providers/Attendance/AttendanceRep
 import SuppliersProvider from "./Admin/Providers/Suppliers/SuppliersProvider"
 import InvoicesPurchaseProvider from "./Admin/Providers/Invoices/Purchase/PurchaseProvider"
 import WorkersProvider from "./Admin/Providers/Workers/WorkersProvider"
+import DevicesProvider from "./Admin/Providers/Devices/DevicesProvider"
 
 export default function App() {
     return (
@@ -30,10 +31,12 @@ export default function App() {
                                             <InvoicesPurchaseProvider>
                                                 <SuppliersProvider>
                                                     <WorkersProvider>
-                                                        <Loader />
-                                                        <AuthGate>
-                                                            <AppRouter />
-                                                        </AuthGate>
+                                                        <DevicesProvider>
+                                                            <Loader />
+                                                            <AuthGate>
+                                                                <AppRouter />
+                                                            </AuthGate>
+                                                        </DevicesProvider>
                                                     </WorkersProvider>
                                                 </SuppliersProvider>
                                             </InvoicesPurchaseProvider>

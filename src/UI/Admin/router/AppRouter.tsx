@@ -1,4 +1,3 @@
-
 import { Routes, Route } from "react-router-dom"
 import Login from "../pages/auth/login"
 import Setup from "../pages/auth/setup"
@@ -40,257 +39,57 @@ import { GetAllWorkers } from "../pages/workers/getAllWorkers"
 import { AddNewWorker } from "../pages/workers/addNewWorker"
 import { EditWorker } from "../pages/workers/editWorker"
 
+import { GetAllDevices } from "../pages/devices/getAllDevices"
+// import { AddNewDevice } from "../pages/devices/AddNewDevice"
+// import { EditDevice } from "../pages/devices/EditDevice"
+
 export default function AppRouter() {
     return (
         <Routes>
-            <Route
-                path="/login"
-                element={<Login />}
-            />
-
-            <Route
-                path="/setup"
-                element={<Setup />}
-            />
+            <Route path="/login" element={<Login />} />
+            <Route path="/setup" element={<Setup />} />
 
             <Route element={<MainLayout />}>
-                <Route
-                    path="/"
-                    element={
-                        <ProtectedRoute>
-                            <Dashboard />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+                <Route path="/profile" element={<ProtectedRoute><Profile /></ProtectedRoute>} />
 
-                <Route
-                    path="/profile"
-                    element={
-                        <ProtectedRoute>
-                            <Profile />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/categories" element={<ProtectedRoute><GetAllCategories /></ProtectedRoute>} />
+                <Route path="/categories/add" element={<ProtectedRoute><AddNewCategory /></ProtectedRoute>} />
+                <Route path="/categories/edit/:id" element={<ProtectedRoute><EditCategory /></ProtectedRoute>} />
+                <Route path="/categories/stock" element={<ProtectedRoute><SearchCategoriesStock /></ProtectedRoute>} />
 
-                <Route
-                    path="/categories"
-                    element={
-                        <ProtectedRoute>
-                            <GetAllCategories />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/products" element={<ProtectedRoute><GetAllProducts /></ProtectedRoute>} />
+                <Route path="/products/add" element={<ProtectedRoute><AddNewProduct /></ProtectedRoute>} />
+                <Route path="/products/edit/:id" element={<ProtectedRoute><EditProduct /></ProtectedRoute>} />
 
-                <Route
-                    path="/categories/add"
-                    element={
-                        <ProtectedRoute>
-                            <AddNewCategory />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/expenses" element={<ProtectedRoute><GetAllExpenses /></ProtectedRoute>} />
+                <Route path="/expenses/add" element={<ProtectedRoute><AddNewExpense /></ProtectedRoute>} />
+                <Route path="/expenses/edit/:id" element={<ProtectedRoute><EditExpense /></ProtectedRoute>} />
 
-                <Route
-                    path="/categories/edit/:id"
-                    element={
-                        <ProtectedRoute>
-                            <EditCategory />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/employees" element={<ProtectedRoute><GetAllEmployees /></ProtectedRoute>} />
+                <Route path="/employees/add" element={<ProtectedRoute><AddNewEmployee /></ProtectedRoute>} />
+                <Route path="/employees/edit/:id" element={<ProtectedRoute><EditEmployee /></ProtectedRoute>} />
 
-                <Route
-                    path="/categories/stock"
-                    element={
-                        <ProtectedRoute>
-                            <SearchCategoriesStock />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/attendance" element={<ProtectedRoute><DailyAttendance /></ProtectedRoute>} />
+                <Route path="/attendance/report" element={<ProtectedRoute><AttendanceReport /></ProtectedRoute>} />
 
-                <Route
-                    path="/products"
-                    element={
-                        <ProtectedRoute>
-                            <GetAllProducts />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/suppliers" element={<ProtectedRoute><GetAllSuppliers /></ProtectedRoute>} />
+                <Route path="/suppliers/add" element={<ProtectedRoute><AddSupplier /></ProtectedRoute>} />
+                <Route path="/suppliers/edit/:id" element={<ProtectedRoute><EditSupplier /></ProtectedRoute>} />
 
-                <Route
-                    path="/products/add"
-                    element={
-                        <ProtectedRoute>
-                            <AddNewProduct />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/invoices/purchase" element={<ProtectedRoute><GetAllInvoicesPurchase /></ProtectedRoute>} />
+                <Route path="/invoices/purchase/add" element={<ProtectedRoute><AddInvoicePurchase /></ProtectedRoute>} />
+                <Route path="/invoices/purchase/edit/:id" element={<ProtectedRoute><EditInvoicePurchase /></ProtectedRoute>} />
 
-                <Route
-                    path="/products/edit/:id"
-                    element={
-                        <ProtectedRoute>
-                            <EditProduct />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/workers" element={<ProtectedRoute><GetAllWorkers /></ProtectedRoute>} />
+                <Route path="/workers/add" element={<ProtectedRoute><AddNewWorker /></ProtectedRoute>} />
+                <Route path="/workers/edit/:id" element={<ProtectedRoute><EditWorker /></ProtectedRoute>} />
 
-                <Route
-                    path="/expenses"
-                    element={
-                        <ProtectedRoute>
-                            <GetAllExpenses />
-                        </ProtectedRoute>
-                    }
-                />
+                <Route path="/devices" element={<ProtectedRoute><GetAllDevices /></ProtectedRoute>} />
+                {/* <Route path="/devices/add" element={<ProtectedRoute><AddNewDevice /></ProtectedRoute>} />
+                <Route path="/devices/edit/:id" element={<ProtectedRoute><EditDevice /></ProtectedRoute>} /> */}
 
-                <Route
-                    path="/expenses/add"
-                    element={
-                        <ProtectedRoute>
-                            <AddNewExpense />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/expenses/edit/:id"
-                    element={
-                        <ProtectedRoute>
-                            <EditExpense />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/employees"
-                    element={
-                        <ProtectedRoute>
-                            <GetAllEmployees />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/employees/add"
-                    element={
-                        <ProtectedRoute>
-                            <AddNewEmployee />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/employees/edit/:id"
-                    element={
-                        <ProtectedRoute>
-                            <EditEmployee />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/attendance"
-                    element={
-                        <ProtectedRoute>
-                            <DailyAttendance />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/attendance/report"
-                    element={
-                        <ProtectedRoute>
-                            <AttendanceReport />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/suppliers"
-                    element={
-                        <ProtectedRoute>
-                            <GetAllSuppliers />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/suppliers/add"
-                    element={
-                        <ProtectedRoute>
-                            <AddSupplier />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/suppliers/edit/:id"
-                    element={
-                        <ProtectedRoute>
-                            <EditSupplier />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/invoices/purchase"
-                    element={
-                        <ProtectedRoute>
-                            <GetAllInvoicesPurchase />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/invoices/purchase/add"
-                    element={
-                        <ProtectedRoute>
-                            <AddInvoicePurchase />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/invoices/purchase/edit/:id"
-                    element={
-                        <ProtectedRoute>
-                            <EditInvoicePurchase />
-                        </ProtectedRoute>
-                    }
-                />
-                <Route
-                    path="/workers"
-                    element={
-                        <ProtectedRoute>
-                            <GetAllWorkers />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/workers/add"
-                    element={
-                        <ProtectedRoute>
-                            <AddNewWorker />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="/workers/edit/:id"
-                    element={
-                        <ProtectedRoute>
-                            <EditWorker />
-                        </ProtectedRoute>
-                    }
-                />
-
-                <Route
-                    path="*"
-                    element={<NotFound />}
-                />
+                <Route path="*" element={<NotFound />} />
             </Route>
         </Routes>
     )
