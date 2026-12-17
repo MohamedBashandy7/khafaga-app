@@ -1,3 +1,4 @@
+
 import { useWorkers } from "../../Hooks/useWorkers"
 import Loader from "../../shared/loading"
 import NoData from "../../shared/nodata"
@@ -9,7 +10,7 @@ import {
     showError,
     showSuccess
 } from "../../../../services/sweetAlert"
-import { RotateCcw, Plus, Pencil, Trash2, Search } from "lucide-react"
+import { RotateCcw, Plus, Pencil, Trash2, Search, DollarSign } from "lucide-react"
 
 export function GetAllWorkers() {
     const {
@@ -218,7 +219,7 @@ export function GetAllWorkers() {
 
                             <div className="overflow-hidden rounded-xl border border-[#DAD2C7] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.05)]">
                                 <div className="overflow-x-auto">
-                                    <table className="w-full min-w-[600px] text-center">
+                                    <table className="w-full min-w-[800px] text-center">
                                         <thead className="bg-[#F6F3EC] text-[#1C1917]">
                                             <tr>
                                                 <th className="px-6 py-4 text-base font-extrabold">اسم العامل</th>
@@ -239,6 +240,14 @@ export function GetAllWorkers() {
                                                         </td>
                                                         <td className="whitespace-nowrap px-6 py-4">
                                                             <div className="flex justify-center gap-2">
+                                                                <Link
+                                                                    to={`/workers/${worker.id}/prices`}
+                                                                    className="flex items-center gap-1.5 rounded-lg border border-[#A7DCCF] bg-[#E8F7F2] px-4 py-2 text-sm font-extrabold text-[#0F766E] transition-colors hover:bg-[#D5F0E8]"
+                                                                >
+                                                                    <DollarSign size={16} />
+                                                                    أسعار العامل
+                                                                </Link>
+
                                                                 <Link
                                                                     to={`/workers/edit/${worker.id}`}
                                                                     className="flex items-center gap-1.5 rounded-lg border border-[#C7DDF5] bg-[#EFF6FF] px-4 py-2 text-sm font-extrabold text-[#2563A6] transition-colors hover:bg-[#DBEAFE]"

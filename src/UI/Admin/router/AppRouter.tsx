@@ -39,6 +39,7 @@ import { EditInvoicePurchase } from "../pages/Invoices/Purchase/EditInvoicePurch
 import { GetAllWorkers } from "../pages/workers/getAllWorkers"
 import { AddNewWorker } from "../pages/workers/addNewWorker"
 import { EditWorker } from "../pages/workers/editWorker"
+import WorkerMaintenancePrices from "../pages/workerMaintenancePrices/workerMaintenancePrices"
 
 import { GetAllDevices } from "../pages/devices/getAllDevices"
 import { AddNewDevice } from "../pages/devices/addNewDevice"
@@ -96,6 +97,7 @@ export default function AppRouter() {
                 <Route path="/workers" element={<ProtectedRoute><GetAllWorkers /></ProtectedRoute>} />
                 <Route path="/workers/add" element={<ProtectedRoute><AddNewWorker /></ProtectedRoute>} />
                 <Route path="/workers/edit/:id" element={<ProtectedRoute><EditWorker /></ProtectedRoute>} />
+                <Route path="/workers/:workerId/prices" element={<ProtectedRoute><WorkerMaintenancePrices /></ProtectedRoute>} />
 
                 <Route path="/devices" element={<ProtectedRoute><GetAllDevices /></ProtectedRoute>} />
                 <Route path="/devices/add" element={<ProtectedRoute><AddNewDevice /></ProtectedRoute>} />
@@ -111,7 +113,7 @@ export default function AppRouter() {
                 <Route path="/maintenance-statuses/edit/:id" element={<ProtectedRoute><EditMaintenanceStatus /></ProtectedRoute>} />
 
                 <Route path="/companies/:companyId/devices/:deviceId/maintenance-statuses" element={<ProtectedRoute><CompanyDeviceMaintenanceStatuses /></ProtectedRoute>} />
-                
+
                 <Route path="*" element={<NotFound />} />
             </Route>
         </Routes>

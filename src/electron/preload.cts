@@ -152,6 +152,52 @@ electron.contextBridge.exposeInMainWorld("electron", {
             )
     },
 
+    workerMaintenancePrices: {
+        getAll: (workerId: number) =>
+            ipcInvoke("workerMaintenancePrices:getAll", workerId),
+        getCurrent: (
+            workerId: number,
+            companyId: number,
+            deviceId: number,
+            maintenanceStatusId: number
+        ) =>
+            ipcInvoke(
+                "workerMaintenancePrices:getCurrent",
+                workerId,
+                companyId,
+                deviceId,
+                maintenanceStatusId
+            ),
+        set: (
+            workerId: number,
+            companyId: number,
+            deviceId: number,
+            maintenanceStatusId: number,
+            price: number
+        ) =>
+            ipcInvoke(
+                "workerMaintenancePrices:set",
+                workerId,
+                companyId,
+                deviceId,
+                maintenanceStatusId,
+                price
+            ),
+        deleteCurrent: (
+            workerId: number,
+            companyId: number,
+            deviceId: number,
+            maintenanceStatusId: number
+        ) =>
+            ipcInvoke(
+                "workerMaintenancePrices:deleteCurrent",
+                workerId,
+                companyId,
+                deviceId,
+                maintenanceStatusId
+            )
+    },
+
     products: {
         getAllProducts: (page?: number, limit?: number) =>
             ipcInvoke("products:getAll", { page, limit }),

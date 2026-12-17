@@ -1,3 +1,4 @@
+
 type DashboardStats = {
     completedInvoices: number
     remainingInvoices: number
@@ -290,6 +291,62 @@ type GetCompanyDeviceMaintenanceStatusesResponse = {
 type UpdateCompanyDeviceMaintenanceStatusesResponse = {
     success: boolean
     data?: number[]
+    message?: string
+}
+
+type WorkerMaintenancePrice = {
+    id: number
+    workerId: number
+    workerName: string
+    companyId: number
+    companyName: string
+    deviceId: number
+    deviceName: string
+    maintenanceStatusId: number
+    maintenanceStatusName: string
+    price: number
+    effectiveFrom: string
+    effectiveTo: string | null
+    isCurrent: boolean
+}
+
+type WorkerCurrentMaintenancePrice = {
+    id: number
+    workerId: number
+    companyId: number
+    deviceId: number
+    maintenanceStatusId: number
+    price: number
+    effectiveFrom: string
+}
+
+type GetWorkerMaintenancePricesResponse = {
+    success: boolean
+    data?: WorkerMaintenancePrice[]
+    message?: string
+}
+
+type GetCurrentWorkerMaintenancePriceResponse = {
+    success: boolean
+    data?: WorkerCurrentMaintenancePrice | null
+    message?: string
+}
+
+type SetWorkerMaintenancePriceResponse = {
+    success: boolean
+    data?: {
+        id: number
+        price: number
+        unchanged?: boolean
+        effectiveFrom?: string
+        previousPriceId?: number | null
+    }
+    message?: string
+}
+
+type DeleteCurrentWorkerMaintenancePriceResponse = {
+    success: boolean
+    data?: number
     message?: string
 }
 
@@ -689,6 +746,11 @@ type EventPayloadMapping = {
     "companyDeviceMaintenanceStatuses:getAll": GetCompanyDeviceMaintenanceStatusesResponse
     "companyDeviceMaintenanceStatuses:update": UpdateCompanyDeviceMaintenanceStatusesResponse
 
+    "workerMaintenancePrices:getAll": GetWorkerMaintenancePricesResponse
+    "workerMaintenancePrices:getCurrent": GetCurrentWorkerMaintenancePriceResponse
+    "workerMaintenancePrices:set": SetWorkerMaintenancePriceResponse
+    "workerMaintenancePrices:deleteCurrent": DeleteCurrentWorkerMaintenancePriceResponse
+
     "maintenanceStatuses:getAll": MaintenanceStatusesResponse
     "maintenanceStatuses:create": CreateMaintenanceStatusResponse
     "maintenanceStatuses:delete": DeleteMaintenanceStatusResponse
@@ -861,6 +923,30 @@ interface Window {
                 deviceId: number,
                 maintenanceStatusIds: number[]
             ): Promise<UpdateCompanyDeviceMaintenanceStatusesResponse>
+        }
+        workerMaintenancePrices: {
+            getAll(
+                workerId: number
+            ): Promise<GetWorkerMaintenancePricesResponse>
+            getCurrent(
+                workerId: number,
+                companyId: number,
+                deviceId: number,
+                maintenanceStatusId: number
+            ): Promise<GetCurrentWorkerMaintenancePriceResponse>
+            set(
+                workerId: number,
+                companyId: number,
+                deviceId: number,
+                maintenanceStatusId: number,
+                price: number
+            ): Promise<SetWorkerMaintenancePriceResponse>
+            deleteCurrent(
+                workerId: number,
+                companyId: number,
+                deviceId: number,
+                maintenanceStatusId: number
+            ): Promise<DeleteCurrentWorkerMaintenancePriceResponse>
         }
         maintenanceStatuses: {
             getAll(
