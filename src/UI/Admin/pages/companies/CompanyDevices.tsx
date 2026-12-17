@@ -7,7 +7,8 @@ import {
     ArrowRight,
     LoaderCircle,
     Save,
-    CheckCircle2
+    CheckCircle2,
+    Wrench
 } from "lucide-react"
 
 export function CompanyDevices() {
@@ -202,43 +203,61 @@ export function CompanyDevices() {
                                         const isSelected = selectedDevices.includes(device.id)
 
                                         return (
-                                            <label
+                                            <div
                                                 key={device.id}
-                                                className={`flex cursor-pointer items-center gap-3 rounded-xl border p-4 transition-all ${
+                                                className={`rounded-xl border p-4 transition-all ${
                                                     isSelected
                                                         ? "border-[#0F766E] bg-[#E8F5F2]"
                                                         : "border-[#DAD2C7] bg-[#FAF7F2] hover:border-[#B8ADA0]"
                                                 }`}
                                             >
-                                                <input
-                                                    type="checkbox"
-                                                    checked={isSelected}
-                                                    disabled={saving}
-                                                    onChange={() => handleToggleDevice(device.id)}
-                                                    className="h-5 w-5 cursor-pointer accent-[#0F766E]"
-                                                />
+                                                <label className="flex cursor-pointer items-center gap-3">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={isSelected}
+                                                        disabled={saving}
+                                                        onChange={() => handleToggleDevice(device.id)}
+                                                        className="h-5 w-5 cursor-pointer accent-[#0F766E]"
+                                                    />
 
-                                                <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
-                                                    isSelected
-                                                        ? "bg-[#CDEEE5] text-[#0F766E]"
-                                                        : "bg-[#EDE8DF] text-[#78716C]"
-                                                }`}>
-                                                    <Monitor size={22} />
-                                                </div>
+                                                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg ${
+                                                        isSelected
+                                                            ? "bg-[#CDEEE5] text-[#0F766E]"
+                                                            : "bg-[#EDE8DF] text-[#78716C]"
+                                                    }`}>
+                                                        <Monitor size={22} />
+                                                    </div>
 
-                                                <div className="min-w-0 flex-1">
-                                                    <p className="truncate text-base font-extrabold text-[#1C1917]">
-                                                        {device.name}
-                                                    </p>
-                                                </div>
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="truncate text-base font-extrabold text-[#1C1917]">
+                                                            {device.name}
+                                                        </p>
+                                                    </div>
+
+                                                    {isSelected && (
+                                                        <CheckCircle2
+                                                            size={20}
+                                                            className="shrink-0 text-[#0F766E]"
+                                                        />
+                                                    )}
+                                                </label>
 
                                                 {isSelected && (
-                                                    <CheckCircle2
-                                                        size={20}
-                                                        className="shrink-0 text-[#0F766E]"
-                                                    />
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            navigate(
+                                                                `/companies/${companyId}/devices/${device.id}/maintenance-statuses`
+                                                            )
+                                                        }
+                                                        disabled={saving}
+                                                        className="mt-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg border border-[#B8DED5] bg-white px-3 py-2.5 text-sm font-extrabold text-[#0F766E] transition-all hover:border-[#0F766E] hover:bg-[#F0FAF7] disabled:cursor-not-allowed disabled:opacity-50"
+                                                    >
+                                                        <Wrench size={17} />
+                                                        حالات الصيانة
+                                                    </button>
                                                 )}
-                                            </label>
+                                            </div>
                                         )
                                     })}
                                 </div>

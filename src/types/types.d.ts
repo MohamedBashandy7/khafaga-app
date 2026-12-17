@@ -1,4 +1,3 @@
-
 type DashboardStats = {
     completedInvoices: number
     remainingInvoices: number
@@ -273,6 +272,24 @@ type UpdateCompanyDevicesResponse = {
 type DeleteCompanyDeviceResponse = {
     success: boolean
     data?: number
+    message?: string
+}
+
+type CompanyDeviceMaintenanceStatus = {
+    id: number
+    name: string
+    isAssigned: boolean
+}
+
+type GetCompanyDeviceMaintenanceStatusesResponse = {
+    success: boolean
+    data?: CompanyDeviceMaintenanceStatus[]
+    message?: string
+}
+
+type UpdateCompanyDeviceMaintenanceStatusesResponse = {
+    success: boolean
+    data?: number[]
     message?: string
 }
 
@@ -669,6 +686,9 @@ type EventPayloadMapping = {
     "companyDevices:update": UpdateCompanyDevicesResponse
     "companyDevices:delete": DeleteCompanyDeviceResponse
 
+    "companyDeviceMaintenanceStatuses:getAll": GetCompanyDeviceMaintenanceStatusesResponse
+    "companyDeviceMaintenanceStatuses:update": UpdateCompanyDeviceMaintenanceStatusesResponse
+
     "maintenanceStatuses:getAll": MaintenanceStatusesResponse
     "maintenanceStatuses:create": CreateMaintenanceStatusResponse
     "maintenanceStatuses:delete": DeleteMaintenanceStatusResponse
@@ -830,6 +850,17 @@ interface Window {
                 companyId: number,
                 deviceId: number
             ): Promise<DeleteCompanyDeviceResponse>
+        }
+        companyDeviceMaintenanceStatuses: {
+            getAll(
+                companyId: number,
+                deviceId: number
+            ): Promise<GetCompanyDeviceMaintenanceStatusesResponse>
+            update(
+                companyId: number,
+                deviceId: number,
+                maintenanceStatusIds: number[]
+            ): Promise<UpdateCompanyDeviceMaintenanceStatusesResponse>
         }
         maintenanceStatuses: {
             getAll(

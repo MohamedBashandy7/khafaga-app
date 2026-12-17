@@ -16,6 +16,7 @@ import { registerWorkersIPC } from "./ipc/workers.ipc.js"
 import { registerDevicesIPC } from "./ipc/devices.ipc.js"
 import { registerCompaniesIPC } from "./ipc/companies.ipc.js"
 import { registerCompanyDevicesIPC } from "./ipc/companyDevices.ipc.js"
+import { registerCompanyDeviceMaintenanceStatusesIPC } from "./ipc/companyDeviceMaintenanceStatuses.ipc.js"
 import { registerProductsIPC } from "./ipc/products.ipc.js"
 import { registerExpensesIPC } from "./ipc/expenses.ipc.js"
 import { registerEmployeesIPC } from "./ipc/employees.ipc.js"
@@ -53,6 +54,7 @@ app.whenReady().then(() => {
     registerCompaniesIPC()
     registerCompanyDevicesIPC()
     registerMaintenanceStatusesIPC()
+    registerCompanyDeviceMaintenanceStatusesIPC()
     registerProductsIPC()
     registerExpensesIPC()
     registerEmployeesIPC()

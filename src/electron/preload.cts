@@ -132,6 +132,26 @@ electron.contextBridge.exposeInMainWorld("electron", {
             })
     },
 
+    companyDeviceMaintenanceStatuses: {
+        getAll: (companyId: number, deviceId: number) =>
+            ipcInvoke(
+                "companyDeviceMaintenanceStatuses:getAll",
+                companyId,
+                deviceId
+            ),
+        update: (
+            companyId: number,
+            deviceId: number,
+            maintenanceStatusIds: number[]
+        ) =>
+            ipcInvoke(
+                "companyDeviceMaintenanceStatuses:update",
+                companyId,
+                deviceId,
+                maintenanceStatusIds
+            )
+    },
+
     products: {
         getAllProducts: (page?: number, limit?: number) =>
             ipcInvoke("products:getAll", { page, limit }),
