@@ -1,3 +1,4 @@
+
 /// <reference path="../types/types.d.ts" />
 
 const electron = require("electron")
@@ -108,6 +109,27 @@ electron.contextBridge.exposeInMainWorld("electron", {
             ipcInvoke("companies:update", id, name),
         getCompany: (id: number) =>
             ipcInvoke("companies:get", id)
+    },
+
+    companyDevices: {
+        getCompanyDevices: (companyId: number) =>
+            ipcInvoke("companyDevices:getAll", companyId),
+        updateCompanyDevices: (
+            companyId: number,
+            deviceIds: number[]
+        ) =>
+            ipcInvoke("companyDevices:update", {
+                companyId,
+                deviceIds
+            }),
+        deleteCompanyDevice: (
+            companyId: number,
+            deviceId: number
+        ) =>
+            ipcInvoke("companyDevices:delete", {
+                companyId,
+                deviceId
+            })
     },
 
     products: {

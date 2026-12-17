@@ -1,3 +1,4 @@
+
 type DashboardStats = {
     completedInvoices: number
     remainingInvoices: number
@@ -249,6 +250,30 @@ type GetCompanyResponse = {
     data?: Company
     message?: string
     errors?: FieldError[]
+}
+
+type CompanyDevice = {
+    id: number
+    name: string
+    isAssigned: boolean
+}
+
+type GetCompanyDevicesResponse = {
+    success: boolean
+    data: CompanyDevice[]
+    message?: string
+}
+
+type UpdateCompanyDevicesResponse = {
+    success: boolean
+    data?: number[]
+    message?: string
+}
+
+type DeleteCompanyDeviceResponse = {
+    success: boolean
+    data?: number
+    message?: string
 }
 
 type Product = {
@@ -599,6 +624,10 @@ type EventPayloadMapping = {
     "companies:update": UpdateCompanyResponse
     "companies:get": GetCompanyResponse
 
+    "companyDevices:getAll": GetCompanyDevicesResponse
+    "companyDevices:update": UpdateCompanyDevicesResponse
+    "companyDevices:delete": DeleteCompanyDeviceResponse
+
     "products:getAll": ProductsResponse
     "products:create": CreateProductResponse
     "products:delete": DeleteProductResponse
@@ -741,6 +770,19 @@ interface Window {
                 name: string
             ): Promise<UpdateCompanyResponse>
             getCompany(id: number): Promise<GetCompanyResponse>
+        }
+        companyDevices: {
+            getCompanyDevices(
+                companyId: number
+            ): Promise<GetCompanyDevicesResponse>
+            updateCompanyDevices(
+                companyId: number,
+                deviceIds: number[]
+            ): Promise<UpdateCompanyDevicesResponse>
+            deleteCompanyDevice(
+                companyId: number,
+                deviceId: number
+            ): Promise<DeleteCompanyDeviceResponse>
         }
         products: {
             getAllProducts(page?: number, limit?: number): Promise<ProductsResponse>

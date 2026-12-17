@@ -1,3 +1,4 @@
+
 import { useCompanies } from "../../Hooks/useCompanies"
 import Loader from "../../shared/loading"
 import NoData from "../../shared/nodata"
@@ -9,7 +10,14 @@ import {
     showError,
     showSuccess
 } from "../../../../services/sweetAlert"
-import { RotateCcw, Plus, Pencil, Trash2, Search } from "lucide-react"
+import {
+    RotateCcw,
+    Plus,
+    Pencil,
+    Trash2,
+    Search,
+    Monitor
+} from "lucide-react"
 
 export function GetAllCompanies() {
     const {
@@ -221,7 +229,7 @@ export function GetAllCompanies() {
 
                             <div className="overflow-hidden rounded-xl border border-[#DAD2C7] bg-white shadow-[0_8px_24px_rgba(0,0,0,0.05)]">
                                 <div className="overflow-x-auto">
-                                    <table className="w-full min-w-[600px] text-center">
+                                    <table className="w-full min-w-[750px] text-center">
                                         <thead className="bg-[#F6F3EC] text-[#1C1917]">
                                             <tr>
                                                 <th className="px-6 py-4 text-base font-extrabold">كود الشركة</th>
@@ -242,6 +250,14 @@ export function GetAllCompanies() {
                                                         </td>
                                                         <td className="whitespace-nowrap px-6 py-4">
                                                             <div className="flex justify-center gap-2">
+                                                                <Link
+                                                                    to={`/companies/devices/${company.id}`}
+                                                                    className="flex items-center gap-1.5 rounded-lg border border-[#99D5CC] bg-[#E8F5F2] px-4 py-2 text-sm font-extrabold text-[#0F766E] transition-colors hover:bg-[#D5EEE8]"
+                                                                >
+                                                                    <Monitor size={16} />
+                                                                    الأجهزة
+                                                                </Link>
+
                                                                 <Link
                                                                     to={`/companies/edit/${company.id}`}
                                                                     className="flex items-center gap-1.5 rounded-lg border border-[#C7DDF5] bg-[#EFF6FF] px-4 py-2 text-sm font-extrabold text-[#2563A6] transition-colors hover:bg-[#DBEAFE]"
