@@ -1,3 +1,4 @@
+
 import { Routes, Route } from "react-router-dom"
 import Login from "../pages/auth/login"
 import Setup from "../pages/auth/setup"
@@ -47,6 +48,8 @@ import { GetAllCompanies } from "../pages/companies/getAllCompanies"
 import { AddNewCompany } from "../pages/companies/addNewCompany"
 import { EditCompany } from "../pages/companies/editCompany"
 import { CompanyDevices } from "../pages/companies/CompanyDevices"
+
+import { GetAllMaintenanceStatuses } from "../pages/maintenanceStatuses/getAllMaintenanceStatuses"
 
 export default function AppRouter() {
     return (
@@ -98,6 +101,9 @@ export default function AppRouter() {
                 <Route path="/companies/add" element={<ProtectedRoute><AddNewCompany /></ProtectedRoute>} />
                 <Route path="/companies/edit/:id" element={<ProtectedRoute><EditCompany /></ProtectedRoute>} />
                 <Route path="/companies/devices/:id" element={<ProtectedRoute><CompanyDevices /></ProtectedRoute>} />
+
+                <Route path="/maintenance-statuses" element={<ProtectedRoute><GetAllMaintenanceStatuses /></ProtectedRoute>} />
+
                 <Route path="*" element={<NotFound />} />
             </Route>
         </Routes>

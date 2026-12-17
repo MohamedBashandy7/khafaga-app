@@ -6,7 +6,8 @@ import {
     Search,
     Users,
     Monitor,
-    Building2
+    Building2,
+    Wrench
 } from "lucide-react"
 
 export default function Sidebar() {
@@ -62,6 +63,13 @@ export default function Sidebar() {
                     to="/devices"
                     icon={<Monitor size={21} />}
                     label="الأجهزة"
+                    end
+                />
+
+                <SidebarItem
+                    to="/maintenance-statuses"
+                    icon={<Wrench size={21} />}
+                    label="حالات الصيانة"
                     end
                 />
 

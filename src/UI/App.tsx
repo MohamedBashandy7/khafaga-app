@@ -17,6 +17,7 @@ import InvoicesPurchaseProvider from "./Admin/Providers/Invoices/Purchase/Purcha
 import WorkersProvider from "./Admin/Providers/Workers/WorkersProvider"
 import DevicesProvider from "./Admin/Providers/Devices/DevicesProvider"
 import CompaniesProvider from "./Admin/Providers/Companies/CompaniesProvider"
+import MaintenanceStatusesProvider from "./Admin/Providers/MaintenanceStatuses/MaintenanceStatusesProvider"
 
 export default function App() {
     return (
@@ -34,10 +35,12 @@ export default function App() {
                                                     <WorkersProvider>
                                                         <DevicesProvider>
                                                             <CompaniesProvider>
-                                                                <Loader />
-                                                                <AuthGate>
-                                                                    <AppRouter />
-                                                                </AuthGate>
+                                                                <MaintenanceStatusesProvider>
+                                                                    <Loader />
+                                                                    <AuthGate>
+                                                                        <AppRouter />
+                                                                    </AuthGate>
+                                                                </MaintenanceStatusesProvider>
                                                             </CompaniesProvider>
                                                         </DevicesProvider>
                                                     </WorkersProvider>

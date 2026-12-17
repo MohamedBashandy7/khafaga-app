@@ -23,6 +23,7 @@ import { registerAttendanceIPC } from "./ipc/attendance.ipc.js"
 import { registerSuppliersIPC } from "./ipc/suppliers.ipc.js"
 import { registerGovernoratesIPC } from "./ipc/governorates.ipc.js"
 import { registerInvoicesPurchaseIPC } from "./ipc/invoicesPurchase.ipc.js"
+import { registerMaintenanceStatusesIPC } from "./ipc/maintenanceStatuses.ipc.js"
 import {
     initializeDatabase,
     closeDatabase
@@ -51,6 +52,7 @@ app.whenReady().then(() => {
     registerDevicesIPC()
     registerCompaniesIPC()
     registerCompanyDevicesIPC()
+    registerMaintenanceStatusesIPC()
     registerProductsIPC()
     registerExpensesIPC()
     registerEmployeesIPC()

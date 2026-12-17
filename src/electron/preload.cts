@@ -267,6 +267,27 @@ electron.contextBridge.exposeInMainWorld("electron", {
             ipcInvoke("governorates:getAll")
     },
 
+    maintenanceStatuses: {
+        getAll: (
+            page?: number,
+            limit?: number,
+            search?: string
+        ) =>
+            ipcInvoke("maintenanceStatuses:getAll", {
+                page,
+                limit,
+                search
+            }),
+        create: (name: string) =>
+            ipcInvoke("maintenanceStatuses:create", name),
+        delete: (id: number) =>
+            ipcInvoke("maintenanceStatuses:delete", id),
+        update: (id: number, name: string) =>
+            ipcInvoke("maintenanceStatuses:update", id, name),
+        get: (id: number) =>
+            ipcInvoke("maintenanceStatuses:get", id)
+    },
+
     invoicesPurchase: {
         getAll: (
             page?: number,

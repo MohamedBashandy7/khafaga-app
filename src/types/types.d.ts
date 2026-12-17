@@ -276,6 +276,47 @@ type DeleteCompanyDeviceResponse = {
     message?: string
 }
 
+type MaintenanceStatus = {
+    id: number
+    name: string
+}
+
+type MaintenanceStatusesResponse = {
+    success: boolean
+    data: MaintenanceStatus[]
+    total: number
+    currentPage: number
+    totalPages: number
+    message?: string
+}
+
+type CreateMaintenanceStatusResponse = {
+    success: boolean
+    data?: MaintenanceStatus
+    message?: string
+    errors?: FieldError[]
+}
+
+type DeleteMaintenanceStatusResponse = {
+    success: boolean
+    message?: string
+    data?: number
+}
+
+type UpdateMaintenanceStatusResponse = {
+    success: boolean
+    data?: MaintenanceStatus
+    message?: string
+    errors?: FieldError[]
+}
+
+type GetMaintenanceStatusResponse = {
+    success: boolean
+    data?: MaintenanceStatus
+    message?: string
+    errors?: FieldError[]
+}
+
 type Product = {
     _id: string
     name: string
@@ -628,6 +669,12 @@ type EventPayloadMapping = {
     "companyDevices:update": UpdateCompanyDevicesResponse
     "companyDevices:delete": DeleteCompanyDeviceResponse
 
+    "maintenanceStatuses:getAll": MaintenanceStatusesResponse
+    "maintenanceStatuses:create": CreateMaintenanceStatusResponse
+    "maintenanceStatuses:delete": DeleteMaintenanceStatusResponse
+    "maintenanceStatuses:update": UpdateMaintenanceStatusResponse
+    "maintenanceStatuses:get": GetMaintenanceStatusResponse
+
     "products:getAll": ProductsResponse
     "products:create": CreateProductResponse
     "products:delete": DeleteProductResponse
@@ -783,6 +830,20 @@ interface Window {
                 companyId: number,
                 deviceId: number
             ): Promise<DeleteCompanyDeviceResponse>
+        }
+        maintenanceStatuses: {
+            getAll(
+                page?: number,
+                limit?: number,
+                search?: string
+            ): Promise<MaintenanceStatusesResponse>
+            create(name: string): Promise<CreateMaintenanceStatusResponse>
+            delete(id: number): Promise<DeleteMaintenanceStatusResponse>
+            update(
+                id: number,
+                name: string
+            ): Promise<UpdateMaintenanceStatusResponse>
+            get(id: number): Promise<GetMaintenanceStatusResponse>
         }
         products: {
             getAllProducts(page?: number, limit?: number): Promise<ProductsResponse>
