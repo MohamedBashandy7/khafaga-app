@@ -50,6 +50,7 @@ import { EditCompany } from "../pages/companies/editCompany"
 import { CompanyDevices } from "../pages/companies/CompanyDevices"
 
 import { GetAllMaintenanceStatuses } from "../pages/maintenanceStatuses/getAllMaintenanceStatuses"
+import { AddNewMaintenanceStatus } from "../pages/maintenanceStatuses/addNewMaintenanceStatus"
 
 export default function AppRouter() {
     return (
@@ -103,6 +104,7 @@ export default function AppRouter() {
                 <Route path="/companies/devices/:id" element={<ProtectedRoute><CompanyDevices /></ProtectedRoute>} />
 
                 <Route path="/maintenance-statuses" element={<ProtectedRoute><GetAllMaintenanceStatuses /></ProtectedRoute>} />
+                <Route path="/maintenance-statuses/add" element={<ProtectedRoute><AddNewMaintenanceStatus /></ProtectedRoute>} />
 
                 <Route path="*" element={<NotFound />} />
             </Route>
