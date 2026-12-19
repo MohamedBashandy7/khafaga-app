@@ -1,3 +1,4 @@
+
 import { NavLink } from "react-router-dom"
 import {
     LayoutDashboard,
@@ -7,7 +8,8 @@ import {
     Users,
     Monitor,
     Building2,
-    Wrench
+    Wrench,
+    ClipboardList
 } from "lucide-react"
 
 export default function Sidebar() {
@@ -77,6 +79,13 @@ export default function Sidebar() {
                     to="/companies"
                     icon={<Building2 size={21} />}
                     label="الشركات"
+                    end
+                /> 
+                           
+                <SidebarItem
+                    to="/worker-reports"
+                    icon={<ClipboardList size={21} />}
+                    label="الأوردرات"
                     end
                 />
             </ul>

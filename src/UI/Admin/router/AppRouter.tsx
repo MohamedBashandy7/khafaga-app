@@ -15,11 +15,11 @@ import { SearchCategoriesStock } from "../pages/categories/SearchCategoriesStock
 
 import { GetAllProducts } from "../pages/products/getAllProducts"
 import { AddNewProduct } from "../pages/products/addNewProduct"
-import { EditProduct } from "../pages/products/EditProduct"
+import { EditProduct } from "../pages/products/editProduct"
 
 import { GetAllExpenses } from "../pages/expenses/getAllExpenses"
 import { AddNewExpense } from "../pages/expenses/addNewExpense"
-import { EditExpense } from "../pages/expenses/EditExpense"
+import { EditExpense } from "../pages/expenses/editExpense"
 
 import { GetAllEmployees } from "../pages/employees/getAllEmployees"
 import { AddNewEmployee } from "../pages/employees/addNewEmployees"
@@ -40,6 +40,11 @@ import { GetAllWorkers } from "../pages/workers/getAllWorkers"
 import { AddNewWorker } from "../pages/workers/addNewWorker"
 import { EditWorker } from "../pages/workers/editWorker"
 import WorkerMaintenancePrices from "../pages/workerMaintenancePrices/workerMaintenancePrices"
+
+import { GetAllWorkerReports } from "../pages/workerReports/GetAllWorkerReports"
+import { WorkerReportsDetails } from "../pages/workerReports/WorkerReportsDetails"
+import { AddWorkerReport } from "../pages/workerReports/AddWorkerReport"
+import { EditWorkerReport } from "../pages/workerReports/EditWorkerReport"
 
 import { GetAllDevices } from "../pages/devices/getAllDevices"
 import { AddNewDevice } from "../pages/devices/addNewDevice"
@@ -98,6 +103,11 @@ export default function AppRouter() {
                 <Route path="/workers/add" element={<ProtectedRoute><AddNewWorker /></ProtectedRoute>} />
                 <Route path="/workers/edit/:id" element={<ProtectedRoute><EditWorker /></ProtectedRoute>} />
                 <Route path="/workers/:workerId/prices" element={<ProtectedRoute><WorkerMaintenancePrices /></ProtectedRoute>} />
+
+                <Route path="/worker-reports" element={<ProtectedRoute><GetAllWorkerReports /></ProtectedRoute>} />
+                <Route path="/worker-reports/:workerId" element={<ProtectedRoute><WorkerReportsDetails /></ProtectedRoute>} />
+                <Route path="/worker-reports/:workerId/add" element={<ProtectedRoute><AddWorkerReport /></ProtectedRoute>} />
+                <Route path="/worker-reports/:workerId/edit/:reportDate" element={<ProtectedRoute><EditWorkerReport /></ProtectedRoute>} />
 
                 <Route path="/devices" element={<ProtectedRoute><GetAllDevices /></ProtectedRoute>} />
                 <Route path="/devices/add" element={<ProtectedRoute><AddNewDevice /></ProtectedRoute>} />

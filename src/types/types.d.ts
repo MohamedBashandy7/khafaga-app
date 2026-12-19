@@ -260,7 +260,7 @@ type CompanyDevice = {
 
 type GetCompanyDevicesResponse = {
     success: boolean
-    data: CompanyDevice[]
+    data?: CompanyDevice[]
     message?: string
 }
 
@@ -349,6 +349,74 @@ type DeleteCurrentWorkerMaintenancePriceResponse = {
     data?: number
     message?: string
 }
+
+type WorkerReportInput = {
+    id?: number
+    reportNo: string
+    companyId: number
+    deviceId: number
+    maintenanceStatusId: number
+    outsideWarrantyAmount: number
+}
+
+type WorkerReportDayInput = {
+    workerId: number
+    reportDate: string
+    reports: WorkerReportInput[]
+}
+
+type WorkerReportRecord = {
+    id: number
+    reportNo: string
+    companyId: number
+    companyName: string
+    deviceId: number
+    deviceName: string
+    maintenanceStatusId: number
+    maintenanceStatusName: string
+    workerPrice: number
+    outsideWarrantyAmount: number
+    createdAt: string
+}
+
+type WorkerReportDay = {
+    id: number
+    workerId: number
+    workerName: string
+    reportDate: string
+    isSettled: boolean
+    settledAt: string | null
+    totalWorkerPrices: number
+    totalOutsideWarranty: number
+    netTotal: number
+    reports: WorkerReportRecord[]
+}
+
+type WorkerReportMutationResult =
+    | {
+        success: true
+        data: WorkerReportDay
+        message?: string
+    }
+    | {
+        success: false
+        message: string
+        errors?: FieldError[]
+    }
+
+type WorkerReportDaysResult =
+    | {
+        success: true
+        data: WorkerReportDay[]
+        total: number
+        currentPage: number
+        totalPages: number
+        message?: string
+    }
+    | {
+        success: false
+        message: string
+    }
 
 type MaintenanceStatus = {
     id: number
@@ -751,6 +819,11 @@ type EventPayloadMapping = {
     "workerMaintenancePrices:set": SetWorkerMaintenancePriceResponse
     "workerMaintenancePrices:deleteCurrent": DeleteCurrentWorkerMaintenancePriceResponse
 
+    "workerReports:getDay": WorkerReportMutationResult
+    "workerReports:saveDay": WorkerReportMutationResult
+    "workerReports:getAllDays": WorkerReportDaysResult
+    "workerReports:settleDay": WorkerReportMutationResult
+
     "maintenanceStatuses:getAll": MaintenanceStatusesResponse
     "maintenanceStatuses:create": CreateMaintenanceStatusResponse
     "maintenanceStatuses:delete": DeleteMaintenanceStatusResponse
@@ -947,6 +1020,24 @@ interface Window {
                 deviceId: number,
                 maintenanceStatusId: number
             ): Promise<DeleteCurrentWorkerMaintenancePriceResponse>
+        }
+        workerReports: {
+            getDay(
+                workerId: number,
+                reportDate: string
+            ): Promise<WorkerReportMutationResult>
+            saveDay(
+                input: WorkerReportDayInput
+            ): Promise<WorkerReportMutationResult>
+            getAllDays(
+                workerId: number,
+                page?: number,
+                limit?: number
+            ): Promise<WorkerReportDaysResult>
+            settleDay(
+                workerId: number,
+                reportDate: string
+            ): Promise<WorkerReportMutationResult>
         }
         maintenanceStatuses: {
             getAll(

@@ -63,6 +63,17 @@ function ensureWorkerMaintenancePricesTable() {
         CREATE INDEX IF NOT EXISTS idx_worker_maintenance_prices_worker
         ON worker_maintenance_prices(worker_id, effective_from)
     `)
+
+    db.exec(`
+        CREATE INDEX IF NOT EXISTS idx_worker_maintenance_prices_history
+        ON worker_maintenance_prices(
+            worker_id,
+            company_id,
+            device_id,
+            maintenance_status_id,
+            effective_from DESC
+        )
+    `)
 }
 
 function validateIds(

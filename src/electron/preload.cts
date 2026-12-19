@@ -198,6 +198,34 @@ electron.contextBridge.exposeInMainWorld("electron", {
             )
     },
 
+    workerReports: {
+        getDay: (workerId: number, reportDate: string) =>
+            ipcInvoke(
+                "workerReports:getDay",
+                workerId,
+                reportDate
+            ),
+        saveDay: (input: WorkerReportDayInput) =>
+            ipcInvoke("workerReports:saveDay", input),
+        getAllDays: (
+            workerId: number,
+            page?: number,
+            limit?: number
+        ) =>
+            ipcInvoke(
+                "workerReports:getAllDays",
+                workerId,
+                page,
+                limit
+            ),
+        settleDay: (workerId: number, reportDate: string) =>
+            ipcInvoke(
+                "workerReports:settleDay",
+                workerId,
+                reportDate
+            )
+    },
+
     products: {
         getAllProducts: (page?: number, limit?: number) =>
             ipcInvoke("products:getAll", { page, limit }),

@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from "react"
+import { useDeferredValue, useEffect, useMemo, useState } from "react"
 import { useParams } from "react-router-dom"
 import { showError, showSuccess } from "../../../../services/sweetAlert"
 
@@ -27,6 +27,7 @@ export function WorkerMaintenancePrices() {
     const [loadingStatuses, setLoadingStatuses] = useState(false)
 
     const [search, setSearch] = useState("")
+    const deferredSearch = useDeferredValue(search)
     const [activeTab, setActiveTab] = useState<"current" | "previous">("current")
 
     const selectedPrice = useMemo(() => {
@@ -38,47 +39,57 @@ export function WorkerMaintenancePrices() {
         )
     }, [prices, companyId, deviceId, statusId])
 
+    const currentCount = useMemo(
+        () => prices.reduce((count, item) => count + Number(item.isCurrent), 0),
+        [prices]
+    )
+
+    const previousCount = prices.length - currentCount
+
     const groupedPrices = useMemo(() => {
-        const term = search.trim().toLowerCase()
-
-        const filtered = prices.filter(item => {
-            const matchesTab = activeTab === "current"
-                ? item.isCurrent
-                : !item.isCurrent
-
-            const matchesSearch =
-                item.companyName.toLowerCase().includes(term) ||
-                item.deviceName.toLowerCase().includes(term) ||
-                item.maintenanceStatusName.toLowerCase().includes(term) ||
-                String(item.price).includes(term)
-
-            return matchesTab && matchesSearch
-        })
+        const term = deferredSearch.trim().toLowerCase()
 
         const groups = new Map<number, {
             companyName: string
             prices: WorkerMaintenancePrice[]
         }>()
 
-        filtered.forEach(item => {
-            if (!groups.has(item.companyId)) {
-                groups.set(item.companyId, {
-                    companyName: item.companyName,
-                    prices: []
-                })
+        for (const item of prices) {
+            const matchesTab = activeTab === "current"
+                ? item.isCurrent
+                : !item.isCurrent
+
+            if (!matchesTab) continue
+
+            if (term) {
+                const matchesSearch =
+                    item.companyName.toLowerCase().includes(term) ||
+                    item.deviceName.toLowerCase().includes(term) ||
+                    item.maintenanceStatusName.toLowerCase().includes(term) ||
+                    String(item.price).includes(term)
+
+                if (!matchesSearch) continue
             }
 
-            groups.get(item.companyId)!.prices.push(item)
-        })
+            let group = groups.get(item.companyId)
+
+            if (!group) {
+                group = {
+                    companyName: item.companyName,
+                    prices: []
+                }
+
+                groups.set(item.companyId, group)
+            }
+
+            group.prices.push(item)
+        }
 
         return Array.from(groups.entries()).map(([id, group]) => ({
             id,
             ...group
         }))
-    }, [prices, search, activeTab])
-
-    const currentCount = prices.filter(item => item.isCurrent).length
-    const previousCount = prices.filter(item => !item.isCurrent).length
+    }, [prices, deferredSearch, activeTab])
 
     async function loadInitialData() {
         setLoading(true)
@@ -441,14 +452,11 @@ export function WorkerMaintenancePrices() {
                                 <h2 className="text-xl font-bold text-[#1C1917]">
                                     سجل أسعار العامل
                                 </h2>
-                                <p className="mt-1 text-base">
-                                    الأسعار الحالية والسابقة مقسمة حسب الشركة
-                                </p>
                             </div>
 
                             <input
                                 type="text"
-                                className={`${inputClass} md:max-w-xs`}
+                                className={`${inputClass} md:w-[520px] md:max-w-none xl:w-[620px]`}
                                 placeholder="ابحث بالشركة أو الجهاز أو الحالة أو السعر..."
                                 value={search}
                                 onChange={event => setSearch(event.target.value)}
@@ -483,7 +491,7 @@ export function WorkerMaintenancePrices() {
 
                         {groupedPrices.length === 0 ? (
                             <div className="rounded-lg border border-[#DAD2C7] bg-white py-12 text-center text-base">
-                                {search.trim()
+                                {deferredSearch.trim()
                                     ? "لا توجد نتائج مطابقة للبحث"
                                     : activeTab === "current"
                                         ? "لا توجد أسعار حالية مسجلة"
